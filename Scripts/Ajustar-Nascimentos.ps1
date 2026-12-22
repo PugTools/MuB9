@@ -144,9 +144,10 @@ foreach($r in $plano){
     $depois=$alvo.OuterXml
     if($atual -cnotin $antes,$depois -or [regex]::Matches($texto,[regex]::Escape($atual)).Count -ne 1){throw "Centro inesperado no mapa $id"}
     # A normalização inversa deve reproduzir todos os bytes do XML original, inclusive comentários.
-    # A segunda rodada acertou outras ordens nestes dois mapas. Aceitar somente o resultado exato, em modo de leitura.
+    # Rodadas posteriores acertaram outras ordens. Aceitar somente o resultado exato, em modo de leitura.
     $segundaRodada=@{
-        131='C1BB4914696C86E68CEA159E27D9B688E01048BE478418843CBE31297DBEBEEA'
+        29='BE01F876D17D41796DECA1DD946A87F2CF9971F518A1D2C3617D8CE7D50F982F'
+        131=@('C1BB4914696C86E68CEA159E27D9B688E01048BE478418843CBE31297DBEBEEA','6BD77C065B811CA47449EE57EC7F596F9F5EC666AD634395EF1B42A6340E868E')
         143=@('AF69727331D593815A23B011B1184A84D106AB055AFFB8C3CC1A87F4C472A4F9','6D8A57A265D434231C056DB3BB1B778C49D19E6B8326B65D3ABCF8596FDF59C2')
     }
     $complemento=($atual -ceq $depois -and $segundaRodada.ContainsKey($id) -and $segundaRodada[$id] -contains (Get-DigestNascimentos $bytes))

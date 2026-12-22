@@ -224,7 +224,8 @@ internal static partial class Portal {
             var d=m.point_of_interaction.transaction_data;
             if(d!=null&&!String.IsNullOrEmpty(d.qr_code)&&d.qr_code.Length<4096&&!d.qr_code.Any(char.IsControl)){
                 p.copia=d.qr_code;
-                if(!String.IsNullOrEmpty(d.qr_code_base64)&&d.qr_code_base64.StartsWith("iVBORw0KGgo")&&d.qr_code_base64.Length<900000)
+                if(!String.IsNullOrEmpty(d.qr_code_base64)&&d.qr_code_base64.Length<900000&&
+                    (d.qr_code_base64.StartsWith("iVBORw0KGgo",StringComparison.Ordinal)||d.qr_code_base64.StartsWith("/9j/",StringComparison.Ordinal)))
                     p.qr=d.qr_code_base64;
             }
         }

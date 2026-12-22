@@ -1,8 +1,8 @@
 ﻿#requires -Version 5.1
-# Prévia por padrão. Uma execução seleciona os nove centros da primeira partida
-# ou os cinco da segunda. O segundo lote parte dos XML do primeiro já aplicado.
+# Prévia por padrão. O lote da noite utiliza os XML que já incluem os ajustes da manhã.
 [CmdletBinding()]
-param([switch]$Aplicar,[switch]$SegundaPartida)
+param([switch]$Aplicar,[switch]$SegundaPartida,[switch]$PartidaNoite)
+if($SegundaPartida -and $PartidaNoite){throw 'Selecione um lote por vez.'}
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $server=Join-Path (Split-Path -Parent $PSScriptRoot) 'Server season 20.2-3'
@@ -38,7 +38,14 @@ Mapa;Ordem;No;Classe;Alcance;Elemento;X;Y;NovoX;NovoY;Antes;Depois;Nucleo;Passos
 136;135;114;897;5;1;137;121;143;124;14;28;6;9;Terrain137.att;9F58F80DF2003DCBE2BD2803D2CF90C8C31B472A9A7E2880ED41DFF67A439E17;17603F346DFCD83F4290E44819B98787CA074FFC09CD404D2E4DE4B5978DB109;3F0DB86043CB08E837923FDD0C7A38ECA3921BACE8EF445E7A818C46C68C5084
 143;297;201;964;5;1;181;74;180;70;30;31;7;5;Terrain144.att;AF69727331D593815A23B011B1184A84D106AB055AFFB8C3CC1A87F4C472A4F9;D5AAAB74C6922E1B9746EB14DA0D9C30CFE3365F82D82F7BA86EA4F23DBC9CF8;6D8A57A265D434231C056DB3BB1B778C49D19E6B8326B65D3ABCF8596FDF59C2
 '@ | ConvertFrom-Csv -Delimiter ';'
-$plano=if($SegundaPartida){$segunda}else{$primeira}
+$noite=@'
+Mapa;Ordem;No;Classe;Alcance;Elemento;X;Y;NovoX;NovoY;Antes;Depois;Nucleo;Passos;Terreno;HashXML;HashTerreno;HashFinal
+26;18;18;186;30;0;92;6;95;10;28;47;6;7;Terrain25.att;4AD5471838BC606ED96A4DB6D9B18BEADFABF1CB50660823EC37DE057AC68DCA;CCE6D272512B445AF12FE8504C5FA6FC36E8CEE22DB9575E985F13BE713D9020;6B08AB9CAB9134C0212FC8544CD85A897CF3D610B360F8C3A2CB464B8CD6D30E
+29;11;11;271;30;0;60;9;55;12;28;46;6;8;Terrain25.att;AE3BB54076EA7E21E3C882C1A5A748682723088ACAE358ABED43EFE46AABECA5;CCE6D272512B445AF12FE8504C5FA6FC36E8CEE22DB9575E985F13BE713D9020;BE01F876D17D41796DECA1DD946A87F2CF9971F518A1D2C3617D8CE7D50F982F
+131;46;46;845;4;3;199;118;202;119;28;38;6;4;Terrain132.att;C1BB4914696C86E68CEA159E27D9B688E01048BE478418843CBE31297DBEBEEA;34A5B3F5591F3F8D1318F279130B4902DB47FBEFE14E1CDDDC07372EC03B6B81;6BD77C065B811CA47449EE57EC7F596F9F5EC666AD634395EF1B42A6340E868E
+135;80;58;892;5;6;081;073;082;076;27;40;8;4;Terrain136.att;705AD717F68946E040822EE72E608FD25EB826BCDDCF03A7DE6CC9FE7FE911BD;8EF0B5E32CAFF67A687B3CC0A5E6E1B50195276481A36B79671583DE5CE98F0A;36659FCA1BCEE626F2D7F144C3CF31FEAE9E8919EE3D516195DB72FCE965A020
+'@ | ConvertFrom-Csv -Delimiter ';'
+$plano=if($PartidaNoite){$noite}elseif($SegundaPartida){$segunda}else{$primeira}
 $hora=if($SegundaPartida){'08:27:01'}else{'08:21:09'}
 function Get-DigestNascimentos([byte[]]$bytes){
     $sha=[Security.Cryptography.SHA256]::Create()
@@ -165,6 +172,7 @@ foreach($grupo in ($plano|Group-Object -Property Mapa)){
             $alvo.Class -ne $r.Classe -or $alvo.Range -ne $r.Alcance -or $alvo.Element -ne $r.Elemento -or
             $ordem -ne [int]$r.Ordem){throw "Registro de origem divergente no mapa $id, ordem $ordem"}
         # Os X/Y e a direção do log são os sorteados nesta tentativa. A âncora vem do XML.
+        if($PartidaNoite){$hora=if($id -in 26,29){'18:42:37'}else{'18:42:38'}}
         $padrao="^$hora .*Location Error number:$ordem - Type:2 - MonsterClass:$($r.Classe) - Map:$id - Dis:$($r.Alcance) - .* - Element:$($r.Elemento)\s*$"
         if(@($log -match $padrao).Count -ne 1){throw "Falha sem evidência única no mapa $id, ordem $ordem"}
         Assert-AreaNascimentos $r ([int]$alvo.Range)
@@ -202,15 +210,14 @@ foreach($grupo in ($plano|Group-Object -Property Mapa)){
             Para="$($r.NovoX),$($r.NovoY)";Livres="$($r.Antes) -> $($r.Depois)";Nucleo="$($r.Nucleo) -> 9";Etapa=$estado}
     }
     if((Get-DigestNascimentos ($utf8.GetBytes($normalizado))) -ne $hash){
-        # Aceitar apenas os três resultados posteriores conhecidos, sem enfileirar
-        # gravação. Qualquer outra alteração de um único byte continua bloqueada.
-        $posterior=@($segunda|Where-Object {[int]$_.Mapa -eq $id})
-        if($SegundaPartida -or $posterior.Count -ne 1 -or $destino -cne $texto -or
+        # Versões posteriores exatas só são admitidas em conferência, sem regravação.
+        $posterior=@(($segunda+$noite)|Where-Object {[int]$_.Mapa -eq $id})
+        if($SegundaPartida -or $PartidaNoite -or $posterior.Count -ne 1 -or $destino -cne $texto -or
             (Get-DigestNascimentos $bytes) -cne $posterior[0].HashFinal){
             throw "Arquivo alterado fora do plano no mapa $id"
         }
     }
-    if($SegundaPartida -and (Get-DigestNascimentos ($utf8.GetBytes($destino))) -cne $grupo.Group[0].HashFinal){
+    if(($SegundaPartida -or $PartidaNoite) -and (Get-DigestNascimentos ($utf8.GetBytes($destino))) -cne $grupo.Group[0].HashFinal){
         throw "O resultado difere do hash previsto para o mapa $id"
     }
     if($destino -cne $texto){

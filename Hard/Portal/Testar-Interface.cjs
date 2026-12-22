@@ -47,6 +47,16 @@ async function ver(route,arg='',esperado){
  resultados.vippix.pedido={referencia:'exemplo',estado:'aguardando',centavos:5990,plano:'Ouro'};
  const pix=await ver('vippix','',/Pagamento aprovado/);
  assert.doesNotMatch(pix.html,/pixForm/);
+  Object.assign(resultados.vippix.pedido,{estado:'conferindo',copia:'ocultar',qr:'iVBORw0KGgoAAA=='});
+  const transicao=await ver('vippix','',/Não pague novamente/);
+  assert.doesNotMatch(transicao.html,/pixForm|pixCode|base64,/);
+  Object.assign(resultados.vippix.pedido,{estado:'pendente',expira:new Date(Date.now()+60000).toISOString()});
+  await ver('vippix','',/data:image\/png;base64,/);
+  resultados.vippix.pedido.qr='/9j/AA==';
+  await ver('vippix','',/data:image\/jpeg;base64,/);
+  resultados.vippix.pedido.qr='arquivo-invalido';
+  const semImagem=await ver('vippix','',/Pix Copia e Cola/);
+  assert.doesNotMatch(semImagem.html,/base64,/);
  const planos=(await ver('planos','',/Diamante/)).html;
  assert.match(planos,/Ouro/);assert.match(planos,/AL2/);assert.doesNotMatch(planos,/Bronze|Prata|Platina/);
  assert.equal((planos.match(/data-vip="/g)||[]).length,3);

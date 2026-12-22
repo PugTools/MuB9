@@ -16,13 +16,17 @@ async function lojaVip(ctx,user){
   const planoAtual=user.vip?.estado==='Vencido'?'Free':user.vip?.nome;
   const escolha=d.planos.filter(v=>v.nome!=='Ouro'||planoAtual!=='Diamante');
   const codigo=p?.estado==='pendente'&&p.copia;
-  const qr=codigo&&/^iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(p.qr||'');
+  function imagemPix(valor){
+    if(typeof valor!=='string'||valor.length>=900000||!/^[A-Za-z0-9+/]+={0,2}$/.test(valor))return '';
+    const tipo=valor.startsWith('iVBORw0KGgo')?'png':valor.startsWith('/9j/')?'jpeg':null;
+    return tipo?html`<img width="242" height="242" class="pix-qr" src="data:image/${tipo};base64,${valor}" alt="QR Code para pagar o pedido Pix">`:'';
+  }
   const status=p?card(p.plano+' · '+money(p.centavos),html`
     <div role="status" class="pix-state">${mensagens[p.estado]||'Consulte o suporte antes de pagar.'}</div>
     ${muted('Pedido '+p.referencia)}
     ${p.estado==='pendente'?line('Pagar até',date(p.expira)):''}
     ${p.estado==='pendente'&&!codigo?html`<div id="pixPending"></div>`:''}
-    ${qr?html`<img width="242" height="242" class="pix-qr" src="data:image/png;base64,${p.qr}" alt="QR Code para pagar o pedido Pix">`:''}
+    ${codigo?imagemPix(p.qr):''}
     ${codigo?html`<label>Pix Copia e Cola<textarea readonly rows="3" id="pixCode">${p.copia}</textarea></label>
       <button type="button" id="pixCopy">Copiar código</button>
       ${muted('Antes de pagar, confira o valor e o recebedor no seu banco.')}`:''}
@@ -50,15 +54,22 @@ async function lojaVip(ctx,user){
     async function atualizar(){
       if(ocupado||seq!==generation||document.hidden)return;
       ocupado=true;
+      if(p.estado==='pendente'&&Date.parse(p.expira)<=Date.now()){
+        for(const sel of ['#pixCode','#pixCopy','.pix-qr']){
+          const el=$(sel);
+          if(el){el.hidden=true;if(sel==='#pixCode')el.value='';}
+        }
+        info.textContent='Prazo encerrado. Aguardando o resultado do pagamento.';
+      }
       try{
         const atual=await request('/api/vippix',['consultar']);
         if(seq!==generation)return;
         if(atual.pedido?.estado!==p.estado||atual.chave!==d.chave)return navigate();
-        if(atual.pedido?.copia&&!codigo){
+        if(atual.pedido?.copia&&!codigo&&Date.parse(atual.pedido.expira)>Date.now()){
           const alvo=$('#pixPending');
           if(alvo&&!$('#pixCode')){
-            const cod=atual.pedido.copia, png=atual.pedido.qr;
-            show(alvo,html`${/^iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(png||'')?html`<img class="pix-qr" src="data:image/png;base64,${png}" width="242" height="242" alt="QR Code Pix">`:''}
+            const cod=atual.pedido.copia;
+            show(alvo,html`${imagemPix(atual.pedido.qr)}
               <label>Pix Copia e Cola<textarea readonly rows="3" id="pixCode">${cod}</textarea></label>
               <button id="pixCopy">Copiar código</button>
               ${muted('Confira o valor e o recebedor no aplicativo do banco.')}`);
