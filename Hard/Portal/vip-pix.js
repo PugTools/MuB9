@@ -1,0 +1,117 @@
+// A conta vem da sessão do servidor. O navegador nunca define o beneficiário.
+async function lojaVip(ctx,user){
+  const d=await get('vippix'), p=d.pedido;
+  const mensagens={
+    criando:'Confirmando a criação do Pix. Não gere outro pedido.',
+    pendente:'Aguardando o pagamento pelo aplicativo do seu banco.',
+    conferindo:'Aguardando o resultado do Mercado Pago. Não pague novamente. A confirmação pode chegar depois do vencimento.',
+    aguardando:'Pagamento aprovado. Saia do jogo e encerre sua loja e o ataque offline para receber o VIP.',
+    entregue:'VIP liberado. Entre novamente no jogo para carregar o plano.',
+    expirado:'O prazo para este Pix acabou. Não use o código antigo.',
+    cancelado:'O pedido foi cancelado.',
+    revisao:'O pedido requer análise. Informe a referência ao suporte. Não pague novamente.'
+  };
+  const travado=p&&!['entregue','expirado','cancelado'].includes(p.estado);
+  const podeComprar=d.ativo&&!travado;
+  const planoAtual=user.vip?.estado==='Vencido'?'Free':user.vip?.nome;
+  const escolha=d.planos.filter(v=>v.nome!=='Ouro'||planoAtual!=='Diamante');
+  const codigo=p?.estado==='pendente'&&p.copia;
+  const qr=codigo&&/^iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(p.qr||'');
+  const status=p?card(p.plano+' · '+money(p.centavos),html`
+    <div role="status" class="pix-state">${mensagens[p.estado]||'Consulte o suporte antes de pagar.'}</div>
+    ${muted('Pedido '+p.referencia)}
+    ${p.estado==='pendente'?line('Pagar até',date(p.expira)):''}
+    ${p.estado==='pendente'&&!codigo?html`<div id="pixPending"></div>`:''}
+    ${qr?html`<img width="242" height="242" class="pix-qr" src="data:image/png;base64,${p.qr}" alt="QR Code para pagar o pedido Pix">`:''}
+    ${codigo?html`<label>Pix Copia e Cola<textarea readonly rows="3" id="pixCode">${p.copia}</textarea></label>
+      <button type="button" id="pixCopy">Copiar código</button>
+      ${muted('Antes de pagar, confira o valor e o recebedor no seu banco.')}`:''}
+    <div class="row">${travado?html`<button id="pixCheck">Consultar pedido</button>`:''}
+       ${link('painel','Minha conta')} ${link('suporte','Suporte')}</div>
+    <p id="pixInfo" role="status"></p>`):'';
+  const cards=escolha.map((v,i)=>html`<label class="pix-plan">
+      <input type="radio" name="vipPlano" value="${i}" required>
+      <span><strong>${v.nome}</strong><small>${d.dias} dias</small></span><b>${money(v.centavos)}</b>
+    </label>`);
+  const compra=podeComprar?html`<form id="pixForm" autocomplete="off">
+    <h2>Escolha o plano</h2>
+    <div class="pix-plans">${cards}</div>
+    ${muted('Na renovação ou troca para Diamante, o tempo restante é somado aos novos dias. Para baixar de plano, aguarde o vencimento.')}
+    ${d.teste?note('Simulação local com dados fictícios. Nenhuma cobrança será enviada.'):html`
+      <label>E-mail de quem vai pagar<input type="email" name="email" required maxlength="254" autocomplete="off"></label>
+      <label>CPF de quem vai pagar<input type="text" inputmode="numeric" name="cpf" minlength="11" maxlength="14" required autocomplete="off" placeholder="Somente números"></label>
+      ${muted('O portal envia o CPF e o e-mail ao Mercado Pago para gerar o Pix. Esses campos não são gravados no histórico do MU.')}`}
+    <button type="submit" class="btn">${d.teste?'Simular pedido':'Revisar e gerar Pix'}</button>
+    <div role="status" id="pixMsg"></div>
+  </form>`:'';
+  ctx.mount=()=>{
+    const seq=generation, form=$('#pixForm'), info=$('#pixInfo');
+    let ocupado=false;
+    async function atualizar(){
+      if(ocupado||seq!==generation||document.hidden)return;
+      ocupado=true;
+      try{
+        const atual=await request('/api/vippix',['consultar']);
+        if(seq!==generation)return;
+        if(atual.pedido?.estado!==p.estado||atual.chave!==d.chave)return navigate();
+        if(atual.pedido?.copia&&!codigo){
+          const alvo=$('#pixPending');
+          if(alvo&&!$('#pixCode')){
+            const cod=atual.pedido.copia, png=atual.pedido.qr;
+            show(alvo,html`${/^iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(png||'')?html`<img class="pix-qr" src="data:image/png;base64,${png}" width="242" height="242" alt="QR Code Pix">`:''}
+              <label>Pix Copia e Cola<textarea readonly rows="3" id="pixCode">${cod}</textarea></label>
+              <button id="pixCopy">Copiar código</button>
+              ${muted('Confira o valor e o recebedor no aplicativo do banco.')}`);
+            copiar();
+          }
+        }
+        info.textContent=atual.mensagem||'Consulta feita às '+new Date().toLocaleTimeString('pt-BR')+'.';
+      }catch(err){info.textContent=err.message;}
+      finally{ocupado=false;}
+    }
+    function copiar(){
+      const b=$('#pixCopy');
+      if(b)b.onclick=async()=>{
+        const c=$('#pixCode');
+        try{await navigator.clipboard.writeText(c.value);info.textContent='Código copiado.';}
+        catch{c.select();info.textContent='Use Ctrl+C para copiar o código selecionado.';}
+      };
+    }
+    copiar();
+    if(form)form.onsubmit=async ev=>{
+      ev.preventDefault();
+      if(ocupado||seq!==generation)return;
+      const campos=new FormData(form), plano=escolha[Number(campos.get('vipPlano'))];
+      if(!plano||!form.querySelector(':checked'))return;
+      const email=d.teste?'simulacao@example.invalid':String(campos.get('email')).trim();
+      const cpf=d.teste?'SIMULACAO':String(campos.get('cpf')).replace(/[.\s-]/g,'');
+      const msg=$('#pixMsg'), botao=form.querySelector('button[type="submit"]');
+      if(!d.teste&&!/^\d{11}$/.test(cpf)){msg.textContent='Informe os onze dígitos do CPF.';return;}
+      if(!confirm((d.teste?'Simular':'Gerar')+' Pix de '+money(plano.centavos)+' para '+plano.nome+' por '+d.dias+' dias na conta '+user.login+'?'))return;
+      ocupado=true;botao.disabled=true;msg.textContent='Preparando pedido…';
+      try{
+        const novo=await request('/api/vippix',['criar',plano.nome,email,cpf,String(plano.centavos),d.chave]);
+        form.reset();
+        if(seq===generation)await navigate();
+      }catch(err){msg.textContent=err.message+' Atualize a página para conferir o pedido.';}
+      finally{ocupado=false;botao.disabled=false;}
+    };
+    if(travado&&p.estado!=='revisao'){
+      $('#pixCheck').onclick=atualizar;
+      timer=setInterval(atualizar,15000);
+      if(!d.teste&&p.estado==='pendente'&&!codigo)atualizar();
+    }else if(travado)$('#pixCheck').onclick=()=>navigate();
+  };
+  return page('VIP por Pix',html`${playerNav(user,'vippix')}
+    <div class="split"><b>Conta · ${user.login}</b>${link('planos','Comparar benefícios')}</div>
+    ${!d.ativo?note('Pix indisponível. As compras estão fechadas neste servidor.'):''}
+    ${d.teste?note('Ambiente de teste. Sem movimentação financeira.'):''}
+    ${d.mensagem?note(d.mensagem):''}
+    <div class="grid pix-grid"><section>${status}${compra}</section>
+     ${card('Como funciona',html`<p>Pagamento único, sem renovação automática.</p>
+       <p>1. Desconecte a conta do jogo e encerre as lojas e ataques offline. O servidor pode continuar ligado.</p>
+       <p>2. Gere o Pix e pague uma vez no app do banco.</p>
+       <p>3. Aguarde a confirmação do Mercado Pago. O portal verifica o pedido e libera o VIP na conta indicada.</p>
+       ${muted('Não envie senhas, CPF ou comprovantes pelo suporte. Use a referência do pedido.')}`)}
+    </div>`);
+}

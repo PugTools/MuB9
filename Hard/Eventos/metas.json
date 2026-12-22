@@ -1,0 +1,124 @@
+{
+  "ambiente": "homologacao",
+  "metas": [
+    {
+      "id": "nivel-400",
+      "evento": "nivel",
+      "alvo": 400,
+      "ciclo": "unica",
+      "mapa": null
+    },
+    {
+      "id": "nivel-1700",
+      "evento": "nivel",
+      "alvo": 1700,
+      "ciclo": "unica",
+      "mapa": null
+    },
+    {
+      "id": "quinta-classe",
+      "evento": "evolucao",
+      "alvo": 5,
+      "ciclo": "unica",
+      "mapa": null
+    },
+    {
+      "id": "primeiro-reset",
+      "evento": "reset",
+      "alvo": 1,
+      "ciclo": "unica",
+      "mapa": null
+    },
+    {
+      "id": "cem-abates",
+      "evento": "abate",
+      "alvo": 100,
+      "ciclo": "unica",
+      "mapa": null
+    },
+    {
+      "id": "primeiro-boss",
+      "evento": "boss",
+      "alvo": 1,
+      "ciclo": "unica",
+      "mapa": null
+    },
+    {
+      "id": "primeiro-duelo",
+      "evento": "pvp",
+      "alvo": 1,
+      "ciclo": "unica",
+      "mapa": null
+    },
+    {
+      "id": "primeira-guerra",
+      "evento": "guild",
+      "alvo": 1,
+      "ciclo": "unica",
+      "mapa": null
+    },
+    {
+      "id": "primeira-venda",
+      "evento": "comercio",
+      "alvo": 1,
+      "ciclo": "unica",
+      "mapa": null
+    },
+    {
+      "id": "uma-hora",
+      "evento": "minuto-ativo",
+      "alvo": 60,
+      "ciclo": "unica",
+      "mapa": null
+    },
+    {
+      "id": "colecao-inicial",
+      "evento": "colecao",
+      "alvo": 3,
+      "ciclo": "unica",
+      "mapa": null
+    },
+    {
+      "id": "arena",
+      "evento": "abate",
+      "alvo": 25,
+      "ciclo": "diaria",
+      "mapa": 6
+    },
+    {
+      "id": "chefes",
+      "evento": "boss",
+      "alvo": 1,
+      "ciclo": "semanal",
+      "mapa": null
+    },
+    {
+      "id": "combinar",
+      "evento": "chaos",
+      "alvo": 1,
+      "ciclo": "diaria",
+      "mapa": null
+    },
+    {
+      "id": "progredir",
+      "evento": "reset",
+      "alvo": 1,
+      "ciclo": "mensal",
+      "mapa": null
+    },
+    {
+      "id": "guerra",
+      "evento": "guild",
+      "alvo": 1,
+      "ciclo": "semanal",
+      "mapa": null
+    },
+    {
+      "id": "vender",
+      "evento": "comercio",
+      "alvo": 1,
+      "ciclo": "semanal",
+      "mapa": null
+    }
+  ]
+}

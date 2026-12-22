@@ -1,0 +1,12 @@
+{
+  "versao": 1,
+  "ativo": true,
+  "fuso": "America/Sao_Paulo",
+  "minuto": 12,
+  "duracaoMin": 30,
+  "ordem": [
+    "quiz",
+    "calculo",
+    "palavra"
+  ]
+}

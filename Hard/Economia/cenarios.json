@@ -1,0 +1,194 @@
+{
+  "ambiente": "somente-simulacao",
+  "sorteios": 100000,
+  "semente": 1723,
+  "hipoteses": "Cenarios sinteticos de uma hora para sensibilidade. Nenhum valor sera escrito no servidor.",
+  "estagios": [
+    {
+      "mapa": 0,
+      "abatesHora": 240,
+      "zenPorAbate": 200,
+      "reset": 1
+    },
+    {
+      "mapa": 6,
+      "abatesHora": 1800,
+      "zenPorAbate": 600,
+      "reset": 5
+    },
+    {
+      "mapa": 122,
+      "abatesHora": 1200,
+      "zenPorAbate": 2000,
+      "reset": 31
+    },
+    {
+      "mapa": 142,
+      "abatesHora": 900,
+      "zenPorAbate": 4500,
+      "reset": 151
+    }
+  ],
+  "categorias": [
+    {
+      "nome": "comuns",
+      "base": "pesoRelativo",
+      "frequenciaVipMax": 4,
+      "eventoMax": 2,
+      "probabilidadeMaxima": 0.02,
+      "limiteHora": null,
+      "mapas": [
+        0
+      ],
+      "monstros": [
+        3
+      ],
+      "nivelMin": 1,
+      "eventoObrigatorio": false,
+      "ativo": true
+    },
+    {
+      "nome": "excellent",
+      "base": null,
+      "frequenciaVipMax": 1.25,
+      "eventoMax": 1,
+      "probabilidadeMaxima": null,
+      "limiteHora": null,
+      "mapas": [],
+      "monstros": [],
+      "nivelMin": 1,
+      "eventoObrigatorio": false,
+      "ativo": false
+    },
+    {
+      "nome": "ancient",
+      "base": null,
+      "frequenciaVipMax": 1,
+      "eventoMax": 1,
+      "probabilidadeMaxima": null,
+      "limiteHora": null,
+      "mapas": [],
+      "monstros": [],
+      "nivelMin": 1,
+      "eventoObrigatorio": false,
+      "ativo": false
+    },
+    {
+      "nome": "socket",
+      "base": null,
+      "frequenciaVipMax": 1,
+      "eventoMax": 1,
+      "probabilidadeMaxima": null,
+      "limiteHora": null,
+      "mapas": [],
+      "monstros": [],
+      "nivelMin": 1,
+      "eventoObrigatorio": false,
+      "ativo": false
+    },
+    {
+      "nome": "mastery",
+      "base": null,
+      "frequenciaVipMax": 1,
+      "eventoMax": 1,
+      "probabilidadeMaxima": null,
+      "limiteHora": null,
+      "mapas": [],
+      "monstros": [],
+      "nivelMin": 1,
+      "eventoObrigatorio": false,
+      "ativo": false
+    },
+    {
+      "nome": "legendary",
+      "base": null,
+      "frequenciaVipMax": 1,
+      "eventoMax": 1,
+      "probabilidadeMaxima": null,
+      "limiteHora": null,
+      "mapas": [],
+      "monstros": [],
+      "nivelMin": 1,
+      "eventoObrigatorio": false,
+      "ativo": false
+    },
+    {
+      "nome": "joias",
+      "base": null,
+      "frequenciaVipMax": 1.25,
+      "eventoMax": 2,
+      "probabilidadeMaxima": null,
+      "limiteHora": null,
+      "mapas": [],
+      "monstros": [],
+      "nivelMin": 1,
+      "eventoObrigatorio": false,
+      "ativo": false
+    },
+    {
+      "nome": "materiais",
+      "base": null,
+      "frequenciaVipMax": 2,
+      "eventoMax": 1,
+      "probabilidadeMaxima": null,
+      "limiteHora": null,
+      "mapas": [],
+      "monstros": [],
+      "nivelMin": 1,
+      "eventoObrigatorio": false,
+      "ativo": false
+    },
+    {
+      "nome": "evolucao",
+      "base": null,
+      "frequenciaVipMax": 1,
+      "eventoMax": 1,
+      "probabilidadeMaxima": null,
+      "limiteHora": null,
+      "mapas": [],
+      "monstros": [],
+      "nivelMin": 1,
+      "eventoObrigatorio": false,
+      "ativo": false
+    },
+    {
+      "nome": "chefes",
+      "base": null,
+      "frequenciaVipMax": 1,
+      "eventoMax": 1,
+      "probabilidadeMaxima": null,
+      "limiteHora": null,
+      "mapas": [],
+      "monstros": [],
+      "nivelMin": 1,
+      "eventoObrigatorio": false,
+      "ativo": false
+    },
+    {
+      "nome": "eventos",
+      "base": null,
+      "frequenciaVipMax": 1,
+      "eventoMax": 1,
+      "probabilidadeMaxima": null,
+      "limiteHora": null,
+      "mapas": [],
+      "monstros": [],
+      "nivelMin": 1,
+      "eventoObrigatorio": true,
+      "ativo": false
+    },
+    {
+      "nome": "moedas",
+      "base": null,
+      "frequenciaVipMax": 1,
+      "eventoMax": 1,
+      "probabilidadeMaxima": null,
+      "limiteHora": null,
+      "mapas": [],
+      "monstros": [],
+      "nivelMin": 1,
+      "eventoObrigatorio": false,
+      "ativo": false
+    }
+  ]
+}

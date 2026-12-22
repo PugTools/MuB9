@@ -1,0 +1,257 @@
+{
+  "versao": 1,
+  "ambiente": "homologacao",
+  "diasVip": 30,
+  "grandReset": false,
+  "pagamentos": false,
+  "reset": {
+    "nivel": 1700,
+    "pontos": 500,
+    "faixas": [
+      {
+        "de": 1,
+        "ate": 10,
+        "zen": 1000000
+      },
+      {
+        "de": 11,
+        "ate": 20,
+        "zen": 5000000
+      },
+      {
+        "de": 21,
+        "ate": 30,
+        "zen": 10000000
+      },
+      {
+        "de": 31,
+        "ate": 40,
+        "zen": 20000000
+      },
+      {
+        "de": 41,
+        "ate": 50,
+        "zen": 40000000
+      },
+      {
+        "de": 51,
+        "ate": 60,
+        "zen": 60000000
+      },
+      {
+        "de": 61,
+        "ate": 70,
+        "zen": 80000000
+      },
+      {
+        "de": 71,
+        "ate": 80,
+        "zen": 100000000
+      },
+      {
+        "de": 81,
+        "ate": 90,
+        "zen": 150000000
+      },
+      {
+        "de": 91,
+        "ate": 100,
+        "zen": 200000000
+      },
+      {
+        "de": 101,
+        "ate": 110,
+        "zen": 250000000
+      },
+      {
+        "de": 111,
+        "ate": 120,
+        "zen": 300000000
+      },
+      {
+        "de": 121,
+        "ate": 130,
+        "zen": 350000000
+      },
+      {
+        "de": 131,
+        "ate": 140,
+        "zen": 400000000
+      },
+      {
+        "de": 141,
+        "ate": 150,
+        "zen": 450000000
+      },
+      {
+        "de": 151,
+        "ate": null,
+        "zen": 500000000
+      }
+    ]
+  },
+  "vip": [
+    {
+      "nome": "Free",
+      "xp": 10,
+      "drop": 10,
+      "zen": 1,
+      "centavos": 0,
+      "chaos": 0,
+      "baus": 1,
+      "gp": 10,
+      "farm": 4,
+      "loja": 4,
+      "tag": false,
+      "mapas": false,
+      "helper": false
+    },
+    {
+      "nome": "Bronze",
+      "xp": 20,
+      "drop": 20,
+      "zen": 1.1,
+      "centavos": 1990,
+      "chaos": 2,
+      "baus": 2,
+      "gp": 20,
+      "farm": 8,
+      "loja": 8,
+      "tag": true,
+      "mapas": false,
+      "helper": false
+    },
+    {
+      "nome": "Prata",
+      "xp": 40,
+      "drop": 40,
+      "zen": 1.2,
+      "centavos": 3490,
+      "chaos": 4,
+      "baus": 4,
+      "gp": 30,
+      "farm": 12,
+      "loja": 12,
+      "tag": true,
+      "mapas": false,
+      "helper": true
+    },
+    {
+      "nome": "Ouro",
+      "xp": 80,
+      "drop": 80,
+      "zen": 1.3,
+      "centavos": 5990,
+      "chaos": 6,
+      "baus": 6,
+      "gp": 40,
+      "farm": 16,
+      "loja": 24,
+      "tag": true,
+      "mapas": true,
+      "helper": true
+    },
+    {
+      "nome": "Platina",
+      "xp": 160,
+      "drop": 160,
+      "zen": 1.4,
+      "centavos": 9990,
+      "chaos": 8,
+      "baus": 8,
+      "gp": 50,
+      "farm": 20,
+      "loja": 48,
+      "tag": true,
+      "mapas": true,
+      "helper": true
+    },
+    {
+      "nome": "Diamante",
+      "xp": 320,
+      "drop": 320,
+      "zen": 1.5,
+      "centavos": 14990,
+      "chaos": 10,
+      "baus": 10,
+      "gp": 60,
+      "farm": 24,
+      "loja": 72,
+      "tag": true,
+      "mapas": true,
+      "helper": true
+    }
+  ],
+  "servicos": {
+    "atributoBase": 10000,
+    "atributoPonto": 10,
+    "redistribuir": 5000000,
+    "pkNivel": 2000000,
+    "criarGuild": 20000000,
+    "nomePersonagem": 50000000,
+    "nomeGuild": 100000000,
+    "teleporteMin": 10000,
+    "teleporteMax": 500000,
+    "teleporteEndgame": 1000000,
+    "farm": 500000,
+    "loja": 250000,
+    "eventoMin": 100000,
+    "eventoMax": 1000000,
+    "leilaoPct": 5,
+    "mercadoPct": 3,
+    "bau": 50000000,
+    "gens": 20000000
+  },
+  "lojaGP": [
+    {
+      "nome": "Bronze",
+      "dias": 1,
+      "gp": 1000
+    },
+    {
+      "nome": "Bronze",
+      "dias": 7,
+      "gp": 5000
+    },
+    {
+      "nome": "Prata",
+      "dias": 1,
+      "gp": 2000
+    },
+    {
+      "nome": "Ouro",
+      "dias": 1,
+      "gp": 4000
+    },
+    {
+      "nome": "Platina",
+      "dias": 1,
+      "gp": 8000
+    },
+    {
+      "nome": "Diamante",
+      "dias": 1,
+      "gp": 16000
+    },
+    {
+      "nome": "Skin exclusiva",
+      "dias": 0,
+      "gp": 10000
+    },
+    {
+      "nome": "Título personalizado",
+      "dias": 0,
+      "gp": 20000
+    }
+  ],
+  "calendario": {
+    "segundaXP": 2,
+    "tercaJoias": 2,
+    "quartaChaos": 15,
+    "frenzy": 25,
+    "quintaComuns": 2,
+    "domingoXP": 1.5,
+    "domingoDrop": 1.5,
+    "domingoChaos": 10
+  }
+}

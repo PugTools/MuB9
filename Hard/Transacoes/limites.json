@@ -1,0 +1,31 @@
+﻿{
+  "ambiente": "homologacao",
+  "zenInventario": 2000000000,
+  "zenBanco": 9000000000000,
+  "precoMaximo": 2000000000,
+  "espacos": 64,
+  "joias": [
+    "Bless",
+    "Soul",
+    "Chaos",
+    "Life",
+    "Creation",
+    "Harmony",
+    "Guardian"
+  ],
+  "tamanhos": [
+    10,
+    20,
+    30
+  ],
+  "minutosAtivos": 45,
+  "maxHorasDia": 16,
+  "horasIndicacao": 2,
+  "resetsIndicacao": 1,
+  "gpIndicacao": 100,
+  "indicacoesMaximas": 10,
+  "avisoDias": 3,
+  "horasPedido": 1,
+  "diasPremio": 7,
+  "diasMaxLeilao": 30
+}

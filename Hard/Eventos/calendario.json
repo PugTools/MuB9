@@ -1,0 +1,1937 @@
+﻿{
+  "versao": 1,
+  "ambiente": "sandbox",
+  "fuso": "America/Sao_Paulo",
+  "avisos": [
+    15,
+    5,
+    1
+  ],
+  "eventos": [
+    {
+      "id": "xp",
+      "nome": "Segunda da Experiência",
+      "tipo": "semanal",
+      "horarios": [
+        "00:00"
+      ],
+      "duracaoMin": 1440,
+      "ativo": true,
+      "prioridade": 10,
+      "canal": "dia",
+      "dias": [
+        1
+      ],
+      "valores": [
+        "segundaXP"
+      ],
+      "requisitos": "Acesso à atividade elegível.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Benefício da data, sem crédito direto de itens.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Participação validada no servidor.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Segunda da Experiência começa em {min} min."
+    },
+    {
+      "id": "joias",
+      "nome": "Terça das Joias",
+      "tipo": "semanal",
+      "horarios": [
+        "00:00"
+      ],
+      "duracaoMin": 1440,
+      "ativo": true,
+      "prioridade": 10,
+      "canal": "dia",
+      "dias": [
+        2
+      ],
+      "valores": [
+        "tercaJoias"
+      ],
+      "requisitos": "Acesso à atividade elegível.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Benefício da data, sem crédito direto de itens.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Participação validada no servidor.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Terça das Joias começa em {min} min."
+    },
+    {
+      "id": "chaos",
+      "nome": "Quarta do Chaos",
+      "tipo": "semanal",
+      "horarios": [
+        "00:00"
+      ],
+      "duracaoMin": 1440,
+      "ativo": true,
+      "prioridade": 10,
+      "canal": "dia",
+      "dias": [
+        3
+      ],
+      "valores": [
+        "quartaChaos"
+      ],
+      "requisitos": "Acesso à atividade elegível.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Benefício da data, sem crédito direto de itens.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Participação validada no servidor.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Quarta do Chaos começa em {min} min."
+    },
+    {
+      "id": "frenzy",
+      "nome": "Chaos Frenzy",
+      "tipo": "semanal",
+      "horarios": [
+        "21:00"
+      ],
+      "duracaoMin": 60,
+      "ativo": true,
+      "prioridade": 50,
+      "canal": "dia",
+      "dias": [
+        3
+      ],
+      "valores": [
+        "frenzy"
+      ],
+      "requisitos": "Acesso à atividade elegível.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Apenas o efeito da atividade.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Substitui a Quarta do Chaos na mesma janela. Receitas elegíveis apenas.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Chaos Frenzy começa em {min} min."
+    },
+    {
+      "id": "comuns",
+      "nome": "Quinta dos Tesouros",
+      "tipo": "semanal",
+      "horarios": [
+        "00:00"
+      ],
+      "duracaoMin": 1440,
+      "ativo": true,
+      "prioridade": 10,
+      "canal": "dia",
+      "dias": [
+        4
+      ],
+      "valores": [
+        "quintaComuns"
+      ],
+      "requisitos": "Acesso à atividade elegível.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Benefício da data, sem crédito direto de itens.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Participação validada no servidor.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Quinta dos Tesouros começa em {min} min."
+    },
+    {
+      "id": "sexta",
+      "nome": "Sexta da Invasão",
+      "tipo": "semanal",
+      "horarios": [
+        "12:00",
+        "16:00",
+        "20:00",
+        "23:00"
+      ],
+      "duracaoMin": 20,
+      "ativo": true,
+      "prioridade": 10,
+      "canal": "pve",
+      "dias": [
+        5
+      ],
+      "valores": [],
+      "requisitos": "Acesso à atividade elegível.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Recompensas por participação, pendentes de homologação.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Derrotar os grupos de invasores.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Sexta da Invasão começa em {min} min."
+    },
+    {
+      "id": "supremo",
+      "nome": "Domingo Supremo",
+      "tipo": "semanal",
+      "horarios": [
+        "00:00"
+      ],
+      "duracaoMin": 1440,
+      "ativo": true,
+      "prioridade": 10,
+      "canal": "dia",
+      "dias": [
+        0
+      ],
+      "valores": [
+        "domingoXP",
+        "domingoDrop",
+        "domingoChaos"
+      ],
+      "requisitos": "Acesso à atividade elegível.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Benefício da data, sem crédito direto de itens.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Participação validada no servidor.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Domingo Supremo começa em {min} min."
+    },
+    {
+      "id": "kundun",
+      "nome": "A Ira de Kundun",
+      "tipo": "diario",
+      "horarios": [
+        "21:00"
+      ],
+      "duracaoMin": 30,
+      "ativo": true,
+      "prioridade": 20,
+      "canal": "principal",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Mapa do boss validado e jogador elegível.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Por contribuição de dano, no máximo uma por conta.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Derrotar Kundun. Ranking por dano acumulado.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "A Ira de Kundun começa em {min} min."
+    },
+    {
+      "id": "apocalipse",
+      "nome": "Apocalipse Dourado",
+      "tipo": "semanal",
+      "horarios": [
+        "22:00"
+      ],
+      "duracaoMin": 30,
+      "ativo": true,
+      "prioridade": 50,
+      "canal": "principal",
+      "dias": [
+        5
+      ],
+      "valores": [],
+      "requisitos": "Acesso à atividade elegível.",
+      "mapas": [
+        0,
+        3,
+        2
+      ],
+      "custoZen": 0,
+      "recompensas": "Proporcionais à contribuição individual.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Conquistar grupos de áreas distintas.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Apocalipse Dourado começa em {min} min."
+    },
+    {
+      "id": "nacoes",
+      "nome": "Guerra das Nações",
+      "tipo": "semanal",
+      "horarios": [
+        "19:00"
+      ],
+      "duracaoMin": 45,
+      "ativo": true,
+      "prioridade": 50,
+      "canal": "principal",
+      "dias": [
+        6
+      ],
+      "valores": [],
+      "requisitos": "Participante associado aos Gens.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Coletiva e individual, segundo a contribuição.",
+      "participantes": [
+        2,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Maior pontuação da facção. Desempate por objetivos.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Guerra das Nações começa em {min} min."
+    },
+    {
+      "id": "royale",
+      "nome": "Battle Royale",
+      "tipo": "semanal",
+      "horarios": [
+        "21:00"
+      ],
+      "duracaoMin": 40,
+      "ativo": true,
+      "prioridade": 60,
+      "canal": "principal",
+      "dias": [
+        6
+      ],
+      "valores": [],
+      "requisitos": "Inscrição em arena validada e faixas de reset comparáveis.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Vencedor e participantes elegíveis.",
+      "participantes": [
+        2,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Último sobrevivente.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Eliminação sem nova inscrição na mesma rodada.",
+      "mensagem": "Battle Royale começa em {min} min."
+    },
+    {
+      "id": "tesouro",
+      "nome": "Caça ao Tesouro",
+      "tipo": "diario",
+      "horarios": [
+        "15:00",
+        "19:00"
+      ],
+      "duracaoMin": 20,
+      "ativo": true,
+      "prioridade": 15,
+      "canal": "principal",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Acesso à atividade elegível.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Conteúdo do baú, sujeito a validação de posição.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Primeira conta a abrir o baú oficial antes do prazo.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Caça ao Tesouro começa em {min} min."
+    },
+    {
+      "id": "mercador",
+      "nome": "Mercador Misterioso",
+      "tipo": "aleatorio",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": true,
+      "prioridade": 10,
+      "canal": "loja",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Acesso à atividade elegível.",
+      "mapas": [
+        0,
+        2,
+        3,
+        51
+      ],
+      "custoZen": 0,
+      "recompensas": "Oferta em Zen, joias ou moedas do jogo.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Estoque temporário e limite por conta. Horários sorteados em blocos.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Mercador Misterioso começa em {min} min.",
+      "sorteios": 3
+    },
+    {
+      "id": "siege",
+      "nome": "Castle Siege",
+      "tipo": "semanal",
+      "horarios": [
+        "20:00"
+      ],
+      "duracaoMin": 120,
+      "ativo": true,
+      "prioridade": 100,
+      "canal": "principal",
+      "dias": [
+        0
+      ],
+      "valores": [],
+      "requisitos": "Exige ciclo SQL, guild e registro válidos.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Domínio do castelo.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Conforme regras nativas do castelo.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Castle Siege começa em {min} min."
+    },
+    {
+      "id": "anual-1",
+      "nome": "Invasão de Ano-Novo",
+      "tipo": "anual",
+      "horarios": [
+        "00:00"
+      ],
+      "duracaoMin": 1440,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "sazonal",
+      "dias": [
+        1
+      ],
+      "valores": [],
+      "requisitos": "Aguardar aprovação da data da campanha e regras de participação.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Apenas o efeito da atividade.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Participação validada no servidor.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Invasão de Ano-Novo começa em {min} min.",
+      "mes": 1
+    },
+    {
+      "id": "anual-2",
+      "nome": "Carnaval de MU",
+      "tipo": "anual",
+      "horarios": [
+        "00:00"
+      ],
+      "duracaoMin": 1440,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "sazonal",
+      "dias": [
+        1
+      ],
+      "valores": [],
+      "requisitos": "Aguardar aprovação da data da campanha e regras de participação.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Apenas o efeito da atividade.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Participação validada no servidor.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Carnaval de MU começa em {min} min.",
+      "mes": 2
+    },
+    {
+      "id": "anual-3",
+      "nome": "Festival das Joias",
+      "tipo": "anual",
+      "horarios": [
+        "00:00"
+      ],
+      "duracaoMin": 1440,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "sazonal",
+      "dias": [
+        1
+      ],
+      "valores": [],
+      "requisitos": "Aguardar aprovação da data da campanha e regras de participação.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Apenas o efeito da atividade.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Participação validada no servidor.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Festival das Joias começa em {min} min.",
+      "mes": 3
+    },
+    {
+      "id": "anual-4",
+      "nome": "Invasão de Páscoa",
+      "tipo": "anual",
+      "horarios": [
+        "00:00"
+      ],
+      "duracaoMin": 1440,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "sazonal",
+      "dias": [
+        1
+      ],
+      "valores": [],
+      "requisitos": "Aguardar aprovação da data da campanha e regras de participação.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Apenas o efeito da atividade.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Participação validada no servidor.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Invasão de Páscoa começa em {min} min.",
+      "mes": 4
+    },
+    {
+      "id": "anual-5",
+      "nome": "Guerra dos Titãs",
+      "tipo": "anual",
+      "horarios": [
+        "00:00"
+      ],
+      "duracaoMin": 1440,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "sazonal",
+      "dias": [
+        1
+      ],
+      "valores": [],
+      "requisitos": "Aguardar aprovação da data da campanha e regras de participação.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Apenas o efeito da atividade.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Participação validada no servidor.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Guerra dos Titãs começa em {min} min.",
+      "mes": 5
+    },
+    {
+      "id": "anual-6",
+      "nome": "Festival Junino",
+      "tipo": "anual",
+      "horarios": [
+        "00:00"
+      ],
+      "duracaoMin": 1440,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "sazonal",
+      "dias": [
+        1
+      ],
+      "valores": [],
+      "requisitos": "Aguardar aprovação da data da campanha e regras de participação.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Apenas o efeito da atividade.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Participação validada no servidor.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Festival Junino começa em {min} min.",
+      "mes": 6
+    },
+    {
+      "id": "anual-7",
+      "nome": "Festival de Inverno",
+      "tipo": "anual",
+      "horarios": [
+        "00:00"
+      ],
+      "duracaoMin": 1440,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "sazonal",
+      "dias": [
+        1
+      ],
+      "valores": [],
+      "requisitos": "Aguardar aprovação da data da campanha e regras de participação.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Apenas o efeito da atividade.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Participação validada no servidor.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Festival de Inverno começa em {min} min.",
+      "mes": 7
+    },
+    {
+      "id": "anual-8",
+      "nome": "Despertar dos Dragões",
+      "tipo": "anual",
+      "horarios": [
+        "00:00"
+      ],
+      "duracaoMin": 1440,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "sazonal",
+      "dias": [
+        1
+      ],
+      "valores": [],
+      "requisitos": "Aguardar aprovação da data da campanha e regras de participação.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Apenas o efeito da atividade.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Participação validada no servidor.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Despertar dos Dragões começa em {min} min.",
+      "mes": 8
+    },
+    {
+      "id": "anual-9",
+      "nome": "Guerra das Nações",
+      "tipo": "anual",
+      "horarios": [
+        "00:00"
+      ],
+      "duracaoMin": 1440,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "sazonal",
+      "dias": [
+        1
+      ],
+      "valores": [],
+      "requisitos": "Aguardar aprovação da data da campanha e regras de participação.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Apenas o efeito da atividade.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Participação validada no servidor.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Guerra das Nações começa em {min} min.",
+      "mes": 9
+    },
+    {
+      "id": "anual-10",
+      "nome": "Halloween",
+      "tipo": "anual",
+      "horarios": [
+        "00:00"
+      ],
+      "duracaoMin": 1440,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "sazonal",
+      "dias": [
+        31
+      ],
+      "valores": [],
+      "requisitos": "Aguardar aprovação da data da campanha e regras de participação.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Apenas o efeito da atividade.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Participação validada no servidor.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Halloween começa em {min} min.",
+      "mes": 10
+    },
+    {
+      "id": "anual-11",
+      "nome": "Festival dos Tesouros",
+      "tipo": "anual",
+      "horarios": [
+        "00:00"
+      ],
+      "duracaoMin": 1440,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "sazonal",
+      "dias": [
+        1
+      ],
+      "valores": [],
+      "requisitos": "Aguardar aprovação da data da campanha e regras de participação.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Apenas o efeito da atividade.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Participação validada no servidor.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Festival dos Tesouros começa em {min} min.",
+      "mes": 11
+    },
+    {
+      "id": "anual-12",
+      "nome": "Natal e Cursed Santa",
+      "tipo": "anual",
+      "horarios": [
+        "00:00"
+      ],
+      "duracaoMin": 1440,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "sazonal",
+      "dias": [
+        25
+      ],
+      "valores": [],
+      "requisitos": "Aguardar aprovação da data da campanha e regras de participação.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Apenas o efeito da atividade.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Participação validada no servidor.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Natal e Cursed Santa começa em {min} min.",
+      "mes": 12
+    },
+    {
+      "id": "manual-1",
+      "nome": "Inauguração",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Presença no lançamento.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Inauguração começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-2",
+      "nome": "Aniversário do servidor",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Participação na celebração.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Aniversário do servidor começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-3",
+      "nome": "Retorno de jogadores",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Retomar atividade após prazo de inatividade.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Retorno de jogadores começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-4",
+      "nome": "Novos jogadores",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Concluir primeiras etapas em conta nova.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Novos jogadores começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-5",
+      "nome": "Evento comemorativo",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Concluir meta da campanha.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Evento comemorativo começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-6",
+      "nome": "Quiz automático",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Primeira resposta correta.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Quiz automático começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-7",
+      "nome": "Evento matemático",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Primeiro resultado exato.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Evento matemático começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-8",
+      "nome": "Palavras embaralhadas",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Primeira palavra reconstruída.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Palavras embaralhadas começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-9",
+      "nome": "Esconde-Esconde",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Encontrar o alvo em área válida.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Esconde-Esconde começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-10",
+      "nome": "Corrida de personagens",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Menor tempo com todos os pontos de controle.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Corrida de personagens começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-11",
+      "nome": "Mata-Mata",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        2,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Vitória no confronto eliminatório.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Mata-Mata começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-12",
+      "nome": "Chuva de joias",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Participação na janela de distribuição.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Chuva de joias começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-13",
+      "nome": "Invasão Zumbi",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Concluir as ondas de invasão.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Invasão Zumbi começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-14",
+      "nome": "Boss Rush",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Maior número de bosses abatidos.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Boss Rush começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-15",
+      "nome": "Survival PvE",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Sobreviver às ondas de monstros.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Survival PvE começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-16",
+      "nome": "Survival PvP",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        2,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Último jogador vivo.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Survival PvP começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-17",
+      "nome": "Capture the Flag",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        2,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Maior número de capturas autorizadas.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Capture the Flag começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-18",
+      "nome": "Endless Tower",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Andar mais alto conquistado.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Endless Tower começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-19",
+      "nome": "Rei do MU",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        2,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Maior pontuação na disputa.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Rei do MU começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-20",
+      "nome": "Guerra de classes",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        2,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Vitória dentro da mesma classe.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Guerra de classes começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-21",
+      "nome": "Guerra de Guilds",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        2,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Maior pontuação de guild.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Guerra de Guilds começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-22",
+      "nome": "Maratona de XP",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Maior XP elegível no período.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Maratona de XP começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-23",
+      "nome": "Caçador de monstros",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Maior número de abates confirmados.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Caçador de monstros começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-24",
+      "nome": "Happy Hour",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Cumprir atividade na janela do bônus.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Happy Hour começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-25",
+      "nome": "Caça ao GM",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Localizar o GM designado.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Caça ao GM começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-26",
+      "nome": "Ranking premiado",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Melhor posição na modalidade.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Ranking premiado começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-27",
+      "nome": "Desafios de Guild",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        2,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Completar objetivo coletivo.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Desafios de Guild começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-28",
+      "nome": "Sorteio gratuito",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        1,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Uma inscrição gratuita por conta. Proibidas apostas.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Sorteio gratuito começa em {min} min.",
+      "data": null
+    },
+    {
+      "id": "manual-29",
+      "nome": "Torneio PvP",
+      "tipo": "manual",
+      "horarios": [],
+      "duracaoMin": 30,
+      "ativo": false,
+      "prioridade": 10,
+      "canal": "manual",
+      "dias": [],
+      "valores": [],
+      "requisitos": "Proposta sem integração, aguarda cadastro de datas e validação de participantes.",
+      "mapas": [],
+      "custoZen": 0,
+      "recompensas": "Não definidas. Entrega bloqueada.",
+      "participantes": [
+        2,
+        null
+      ],
+      "nivel": [
+        1,
+        1700
+      ],
+      "resets": [
+        0,
+        null
+      ],
+      "criterio": "Vencer a chave da faixa de resets.",
+      "abuso": "Uma participação por conta e ocorrência. Dados do servidor.",
+      "desconexao": "Sem pontuar enquanto desconectado.",
+      "mensagem": "Torneio PvP começa em {min} min.",
+      "data": null
+    }
+  ]
+}

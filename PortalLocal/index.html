@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="portal" content="{{NONCE}}">
+  <title>MU Online · Portal local</title>
+  <link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/portal.css">
+  <script defer src="/portal.js"></script>
+</head>
+<body>
+<main>
+  <aside>
+    <div class="art" aria-hidden="true"><img src="/arte2.jpg" alt=""><img src="/arte3.jpg" alt=""></div>
+    <div class="legend">
+      <span class="season">SEASON 20.2-3</span>
+      <h1>MU <i>Online</i></h1>
+      <div class="ornament" aria-hidden="true"><b></b>✦<b></b></div>
+      <div class="status" role="status"><span id="db">Cadastro</span><span id="game">Jogo</span></div>
+    </div>
+  </aside>
+  <section>
+    <div class="line"><span>PORTAL DO JOGADOR</span><span class="local">127.0.0.1</span></div>
+    <div id="register">
+      <h2>Criar conta</h2>
+      <p>Seu acesso ao MU neste computador.</p>
+      <form method="post" autocomplete="off">
+        <label for="login">Login</label>
+        <input id="login" minlength="4" maxlength="10" pattern="[a-zA-Z0-9]{4,10}" placeholder="4 a 10 letras ou números" required autocomplete="off" spellcheck="false">
+        <label for="password">Senha</label>
+        <div class="field"><input type="password" id="password" minlength="6" maxlength="10" pattern="[a-zA-Z0-9]{6,10}" required autocomplete="new-password" placeholder="6 a 10 letras ou números">
+        <button type="button" id="reveal" aria-label="Mostrar senhas" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <label for="repeat">Confirmar senha</label>
+        <input id="repeat" type="password" required autocomplete="new-password" placeholder="Repita a senha" maxlength="10">
+        <label for="code">Código pessoal do jogo</label>
+        <input id="code" type="password" inputmode="numeric" pattern="[0-9]{7}" minlength="7" maxlength="7" required autocomplete="off" placeholder="Escolha 7 dígitos">
+        <p class="hint">Use uma senha exclusiva. Este emulador salva a senha em texto simples no banco local. Guarde seu código pessoal.</p>
+        <p id="error" role="alert"></p>
+        <button class="primary" type="submit" id="submit">Criar conta <span>→</span></button>
+      </form>
+      <button class="link" id="how">Já tenho conta. Como entrar?</button>
+    </div>
+    <div id="guide" hidden>
+      <h2 id="title">Entrar no jogo</h2>
+      <p id="info" role="status"></p>
+      <ol>
+        <li>Abra <strong>Jogar MU.cmd</strong> na pasta do projeto se o jogo ainda não abriu.</li>
+        <li>Escolha o servidor <strong>MuDevs</strong> e digite seu login e sua senha na janela do jogo.</li>
+        <li>Crie seu personagem, selecione-o e entre no mapa.</li>
+      </ol>
+      <p id="client"></p>
+      <button id="back" class="link">Voltar ao cadastro</button>
+    </div>
+    <div class="bottom"><span>MUDevs · FREE</span><button id="close">Encerrar portal</button></div>
+  </section>
+</main>
+</body></html>

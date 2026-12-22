@@ -1,0 +1,71 @@
+{
+    "edicaoHard":  1,
+    "limpezaLua":  1,
+    "faixas":  [
+                   "Free",
+                   "Reservada",
+                   "Ouro",
+                   "Diamante"
+               ],
+    "reserva":  1,
+    "disponiveis":  [
+                        "Free",
+                        "Ouro",
+                        "Diamante"
+                    ],
+    "valores":  [
+                    {
+                        "al":  0,
+                        "nome":  "Free",
+                        "xp":  10,
+                        "baus":  1,
+                        "farm":  4,
+                        "zenIndice":  50,
+                        "gpIntervaloValor":  1,
+                        "chaos":  0
+                    },
+                    {
+                        "al":  1,
+                        "nome":  "Reservada",
+                        "xp":  10,
+                        "baus":  1,
+                        "farm":  4,
+                        "zenIndice":  50,
+                        "gpIntervaloValor":  1,
+                        "chaos":  0
+                    },
+                    {
+                        "al":  2,
+                        "nome":  "Ouro",
+                        "xp":  80,
+                        "baus":  6,
+                        "farm":  16,
+                        "zenIndice":  65,
+                        "gpIntervaloValor":  4,
+                        "chaos":  6
+                    },
+                    {
+                        "al":  3,
+                        "nome":  "Diamante",
+                        "xp":  320,
+                        "baus":  10,
+                        "farm":  24,
+                        "zenIndice":  75,
+                        "gpIntervaloValor":  6,
+                        "chaos":  10
+                    }
+                ],
+    "lua":  "59B091EADA77B016924673B373FB12AEA7E55C2A5D8409B3BA9FAC753F580ABC",
+    "arquivos":  {
+                     "GameServer\\DATA\\GameServerInfo - Common.dat":  "56280465C741B1BEECF1F70E53B2BD7CC85F88C511669C0CCEBFF1EE67948559",
+                     "GameServer\\DATA\\GameServerInfo - Command.dat":  "0FFDE4450DA705FEF9D79D28735E24D90EF0E70DF72F1F5E94C031473C85729E",
+                     "GameServer\\DATA\\GameServerInfo - Custom.dat":  "3FE539AFCC874EED8616090E4411E55609D4A074C10C7B32823387CC22E4D359",
+                     "GameServer\\DATA\\GameServerInfo - ChaosMix.dat":  "3B153D2C39DEBB91D4414810DC94ED5DDB5E9E253342A987806E7F43573F860A",
+                     "GameServerCS\\DATA\\GameServerInfo - Common.dat":  "58815E01D370C6B4E808517B4615B6581C6CC1BEF54AEFF523AAB91B15A6DC61",
+                     "GameServerCS\\DATA\\GameServerInfo - Command.dat":  "0FFDE4450DA705FEF9D79D28735E24D90EF0E70DF72F1F5E94C031473C85729E",
+                     "GameServerCS\\DATA\\GameServerInfo - Custom.dat":  "3FE539AFCC874EED8616090E4411E55609D4A074C10C7B32823387CC22E4D359",
+                     "GameServerCS\\DATA\\GameServerInfo - ChaosMix.dat":  "73ABA762882601E7A8E9C149A5CAC8E77742C2659BF4A65CF1B7CB1CA4100170",
+                     "Data\\Lang\\English.xml":  "C73DB1950E82659800E33F14511D0AFA22363D08439B3D4C13361897AB97052A",
+                     "Data\\Scripts\\LuaScript\\B9Consultas.lua":  "59B091EADA77B016924673B373FB12AEA7E55C2A5D8409B3BA9FAC753F580ABC"
+                 }
+}

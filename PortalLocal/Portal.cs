@@ -1,0 +1,182 @@
+using System;
+using System.IO;
+using System.Text;
+using System.Net;
+using System.Net.Sockets;
+using System.Net.NetworkInformation;
+using System.Diagnostics;
+using System.Collections.Generic;
+using System.Threading;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Security.Cryptography;
+
+// Servidor HTTP de uso individual. Apenas loopback, sem HTTP.sys ou reserva de URL.
+internal static class Portal
+{
+    private static readonly string Base = AppDomain.CurrentDomain.BaseDirectory;
+    private static readonly string Root = Directory.GetParent(Base.TrimEnd(Path.DirectorySeparatorChar)).FullName;
+    private static readonly string Client = Path.Combine(Root, @"Client S20.2-3\[MUDevs Emulator] Base Client S20.2-3");
+    private static readonly string Server = Path.Combine(Root, "Server season 20.2-3");
+    private static readonly string Nonce = Guid.NewGuid().ToString("N");
+    private static readonly SemaphoreSlim Slots = new SemaphoreSlim(12);
+    private static string Host;
+    private static volatile bool Exit;
+    private static TcpListener Listener;
+    private static long Last = DateTime.UtcNow.Ticks;
+    private static readonly Dictionary<string, byte[]> Pictures = new Dictionary<string,byte[]>();
+    private static readonly object Gate = new object();
+    private static DateTime LastCreate = DateTime.MinValue;
+    private static int ConnectPort, GamePort;
+    private static int Port(string path,string name) {
+        string line = File.ReadLines(Path.Combine(Server,path)).Single(s => Regex.IsMatch(s, @"^\s*"+name+@"\s*="));
+        return int.Parse(line.Split('=')[1].Trim());
+    }
+    private static string State()
+    {
+        bool db = Contas.Disponivel();
+        var listeners = IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners();
+        bool ports = new int[]{ConnectPort, GamePort}.All(p => listeners.Any(s => s.Port == p &&
+                    (s.Address.Equals(IPAddress.Loopback) || s.Address.Equals(IPAddress.Any))));
+        bool game = ports && Running("ConnectServer", @"ConnectServer\ConnectServer.exe") &&
+                             Running("GameServer", @"GameServer\GameServer.exe");
+        return "{\"banco\":" + Bit(db) + ",\"conta\":" + Bit(db && Contas.TemConta()) +
+               ",\"jogo\":" + Bit(game) + ",\"cliente\":" + Bit(File.Exists(Path.Combine(Client,"mu.devs"))) + "}";
+    }
+    private static bool Running(string exe,string rel) {
+        foreach (var process in Process.GetProcessesByName(exe)) {
+            using (process) {
+                try { if (String.Equals(process.MainModule.FileName, Path.Combine(Server,rel),StringComparison.OrdinalIgnoreCase)) return true; }
+                catch (Exception) {}
+            }
+        }
+        return false;
+    }
+    private static string Bit(bool value) {return value ? "true" : "false";}
+    private static void Reply(Stream stream,int code,string type,byte[] body)
+    {
+        string msg = code == 200 ? "OK" : "Error";
+        string head = "HTTP/1.1 "+code+" "+msg+"\r\nContent-Type: "+type+"\r\nContent-Length: "+body.Length+
+            "\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\n"+
+            "Cross-Origin-Resource-Policy: same-origin\r\nReferrer-Policy: no-referrer\r\n"+
+            "Content-Security-Policy: default-src 'none'; connect-src 'self'; img-src 'self'; style-src 'self'; "+
+            "script-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'\r\nConnection: close\r\n\r\n";
+        byte[] data = Encoding.ASCII.GetBytes(head);
+        stream.Write(data,0,data.Length);
+        stream.Write(body,0,body.Length);
+    }
+    private static void Text(Stream stream,string value,int code=200) {
+        Reply(stream,code,"text/plain; charset=utf-8",Encoding.UTF8.GetBytes(value));
+    }
+    private static void Handle(TcpClient client) {
+        using(client) {
+            if (!IPAddress.IsLoopback(((IPEndPoint)client.Client.RemoteEndPoint).Address)) return;
+            client.ReceiveTimeout=5000;
+            client.SendTimeout=6000;
+            using(NetworkStream io=client.GetStream()) {
+                byte[] raw = new byte[8192];
+                int index=0;
+                while (index<raw.Length) {
+                    int next=io.ReadByte();
+                    if(next<0) return;
+                    raw[index++]=(byte)next;
+                    if (index>=4 && raw[index-4]==13 && raw[index-3]==10 && raw[index-2]==13 && raw[index-1]==10) break;
+                }
+                if(index==raw.Length) {Text(io,"pedido",400);return;}
+                var lines = Encoding.ASCII.GetString(raw,0,index).Split(new[]{"\r\n"},StringSplitOptions.None);
+                var req = lines[0].Split(' ');
+                if(req.Length!=3 || req[2]!="HTTP/1.1") {Text(io,"pedido",400);return;}
+                var headers = new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+                foreach(string line in lines.Skip(1)) {
+                    if(line.Length==0) break;
+                    int colon=line.IndexOf(':');
+                    if(colon<1) {Text(io,"pedido",400);return;}
+                    string name=line.Substring(0,colon).Trim();
+                    if(headers.ContainsKey(name)) {Text(io,"pedido",400);return;}
+                    headers.Add(name,line.Substring(colon+1).Trim());
+                }
+                if(!headers.ContainsKey("Host") || headers["Host"]!=Host || headers.ContainsKey("Transfer-Encoding") ||
+                   (headers.ContainsKey("Origin") && headers["Origin"]!="http://"+Host)) {
+                    Text(io,"local",403);return;
+                }
+                string path=req[1];
+                if(req[0]=="GET") {
+                    if(path=="/") {
+                        string html=File.ReadAllText(Path.Combine(Base,"index.html"),Encoding.UTF8).Replace("{{NONCE}}",Nonce);
+                        Reply(io,200,"text/html; charset=utf-8",Encoding.UTF8.GetBytes(html));
+                    } else if (path=="/portal.css" || path=="/portal.js") {
+                        Reply(io,200,path.EndsWith(".css")?"text/css; charset=utf-8":"text/javascript; charset=utf-8",
+                              File.ReadAllBytes(Path.Combine(Base,path.Substring(1))));
+                    } else if(Pictures.ContainsKey(path)) {
+                        Reply(io,200,path=="/favicon.ico"?"image/x-icon":"image/jpeg",Pictures[path]);
+                    } else if(path=="/estado") {
+                        Reply(io,200,"application/json",Encoding.UTF8.GetBytes(State()));
+                    } else { Text(io,"ausente",404);return; }
+                    Interlocked.Exchange(ref Last,DateTime.UtcNow.Ticks);
+                    return;
+                }
+                if(req[0]!="POST" || !headers.ContainsKey("Origin") ||
+                    !headers.ContainsKey("X-Portal") || headers["X-Portal"]!=Nonce) {Text(io,"local",403);return;}
+                if(path=="/encerrar") {
+                    Text(io,"ok");Exit=true;Listener.Stop();return;
+                }
+                if(path!="/cadastro") {Text(io,"ausente",404);return;}
+                int length;
+                if(!headers.ContainsKey("Content-Length") || !int.TryParse(headers["Content-Length"],out length) ||
+                  length<1 || length>256 || !headers.ContainsKey("Content-Type") ||
+                  headers["Content-Type"].Split(';')[0].Trim()!="text/plain") {Text(io,"invalido",400);return;}
+                byte[] data=new byte[length];
+                try {
+                    for(int offset=0; offset<length;) {
+                        int read=io.Read(data,offset,length-offset);
+                        if(read==0) return;
+                        offset+=read;
+                    }
+                    string[] input=Encoding.UTF8.GetString(data).Split('\n');
+                    if(input.Length!=4 || input[1]!=input[2]) {Text(io,"invalido",400);return;}
+                    string result;
+                    lock(Gate) {
+                        if((DateTime.UtcNow-LastCreate).TotalSeconds<2) {Text(io,"aguarde",429);return;}
+                        LastCreate=DateTime.UtcNow;
+                        result=Contas.Registrar(input[0],input[1],input[3]);
+                    }
+                    Text(io,result,result=="ok"?200:result=="duplicado"?409:result=="invalido"?400:503);
+                } finally { Array.Clear(data,0,data.Length); }
+            }
+        }
+    }
+    private static void Worker(object item) {
+        var client=(TcpClient)item;
+        try {Handle(client);} catch(Exception) { client.Close(); } finally {Slots.Release();}
+    }
+    public static int Main() {
+        try {
+            ConnectPort=Port(@"ConnectServer\ConnectServer.ini","ConnectServerPortTCP");
+            GamePort=Port(@"GameServer\DATA\GameServerInfo - Common.dat","ServerPort");
+            foreach(int number in new int[]{2,3}) {
+                string path=Path.Combine(Client,@"Data\Interface\MuBattle_loading0"+number+".OZJ");
+                // Cada arquivo possui um cabecalho de 24 bytes antes do JPEG do cliente.
+                if(File.Exists(path)) {
+                    var picture=File.ReadAllBytes(path);
+                    if(picture.Length>28 && picture[24]==255 && picture[25]==216)
+                        Pictures.Add("/arte"+number+".jpg",picture.Skip(24).ToArray());
+                }
+            }
+            if(File.Exists(Path.Combine(Client,"favicon.ico"))) Pictures.Add("/favicon.ico",File.ReadAllBytes(Path.Combine(Client,"favicon.ico")));
+            Listener=new TcpListener(IPAddress.Loopback,0);
+            Listener.ExclusiveAddressUse=true;
+            Listener.Start(12);
+            int port=((IPEndPoint)Listener.LocalEndpoint).Port;
+            Host="127.0.0.1:"+port;
+            File.WriteAllText(Path.Combine(Base,"instancia.txt"),Process.GetCurrentProcess().Id+" "+port,Encoding.ASCII);
+            while(!Exit && DateTime.UtcNow.Ticks-Interlocked.Read(ref Last)<TimeSpan.FromMinutes(45).Ticks) {
+                if(!Listener.Pending()) { Thread.Sleep(75);continue; }
+                var client=Listener.AcceptTcpClient();
+                if(Slots.Wait(0)) ThreadPool.QueueUserWorkItem(Worker,client);
+                else client.Close();
+            }
+            return 0;
+        } catch(Exception) { return Exit?0:1; }
+        finally {if(Listener!=null) Listener.Stop();}
+    }
+}
