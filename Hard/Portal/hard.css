@@ -166,3 +166,13 @@ footer{margin-top:42px;border-top:1px solid var(--line);background:#0a0e14;color
 .pix-badge{display:inline-block;white-space:normal;padding:4px 10px;border-radius:10px;background:#76603244;color:#fee09d}
 .pix-entregue{color:#b4f7d5;background:#194139}.pix-revisao{color:#ffcbc6;background:#602d36}
 .pix-expirado,.pix-cancelado{color:#c7d2e4;background:#273248}
+.b9stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:.65rem;margin:1rem 0}
+.b9stats>div{border:1px solid var(--line);border-radius:12px;background:#101a27;padding:.9rem 1rem;color:var(--fade);font-size:.88rem}
+.b9stats strong{display:block;font-size:1.22rem;font-variant-numeric:tabular-nums;color:var(--cream);overflow-wrap:anywhere}
+.b9stats>div:last-child strong{color:var(--ok)}
+.b9op{border-top:1px solid var(--line);padding-top:.9rem;margin-top:.9rem;display:grid;gap:.65rem;min-width:0}
+.b9op :is(input,select,button){width:100%;min-width:0}
+.b9op .actionmsg:empty{display:none}
+.b9op[data-op="desativar"] button,.b9op[data-op="cancelar"] button{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+td .b9op{margin:0;padding:0;border:0}
+[data-oferta][hidden]{display:none}

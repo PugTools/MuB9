@@ -29,5 +29,6 @@ async function joiasConta(ctx,user) {
     ${note('A consulta mostra a última contagem por dez minutos. As joias continuam na mochila. Pacotes, baú e Gremory ficam de fora.')}
     <div id="bolsaJoias">${render()}</div>
     ${muted('Use /joias para consultar só no jogo. Com painel, a última contagem fica em arquivo local até ser substituída.')}
+    ${link('central/banco','Acessar banco de joias')}
     ${link('carteira','Ver baús e lojas')} · ${link('progresso','Consultar o Gremory Case')}`);
 }

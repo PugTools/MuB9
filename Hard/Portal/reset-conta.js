@@ -135,9 +135,10 @@ async function resetConta(ctx,user) {
   const estado=dados.sessao===1?'Conta conectada ao jogo. Os valores podem mudar antes do próximo salvamento.':
     dados.sessao===0?'Conta desconectada do jogo.':'Estado da sessão de jogo indisponível.';
   return page(titulo,html`${topo}
-    ${note('Esta prévia não executa reset manual ou automático. Nenhum ponto ou Zen será movimentado.')}
+    ${note('Esta prévia não movimenta pontos ou Zen.')}
     ${muted('Consulta de '+horaVip(dados.consulta)+' pelo relógio do servidor. '+estado)}
     <div class="fields">${select('resetPersonagem','Personagem',dados.personagens.map((c,i)=>[i,c.nome]),0)}</div>
     <div id="resetConsulta"></div>
+    ${link('central/reset','Programar reset','btn')}
     ${nav({reset:'Ver tabela e metas',planejar:'Planejar atributos atuais',carteira:'Consultar baús e lojas'})}`);
 }

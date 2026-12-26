@@ -2,7 +2,7 @@
 async function mercado(ctx) {
   const minhas=ctx.arg==='minhas';
   const historico=/^historico(?:\/(\d{1,3}-\d{1,5}))?$/.exec(ctx.arg);
-  const topo=html`${guideNav('mercado')}<div class="split">${nav({mercado:'Mural de preços','mercado/historico':'Histórico','mercado/minhas':'Meus anúncios',itens:'Catálogo',carteira:'Baús e lojas'},minhas?'mercado/minhas':historico?'mercado/historico':'mercado')}${refresh}</div>`;
+  const topo=html`${guideNav('mercado')}<div class="split">${nav({mercado:'Mural de preços','mercado/historico':'Histórico','mercado/minhas':'Meus anúncios','central/mercado':'Marketplace e leilões',itens:'Catálogo',carteira:'Baús e lojas'},minhas?'mercado/minhas':historico?'mercado/historico':'mercado')}${refresh}</div>`;
   const titulo=minhas?'Meus anúncios':historico?'Histórico de preços':'Lojas pessoais';
   if(ctx.arg&&!minhas&&!historico) return page('Página não encontrada',link('mercado','Ver o mural'));
   let d;

@@ -4,6 +4,10 @@ Código de operação do projeto MU B9 Hard para Windows, SQL Server e MUDevs FR
 
 Veja a [entrega de 26/12](docs/ENTREGA_26.md) para localizar os pedidos Pix, acompanhar a fila do GameServer e consultar os limites de cada recurso.
 
+## Central Hard
+
+Abra **Portal MU.cmd → Meu painel → Central Hard**. A [documentação da Central](docs/CENTRAL_HARD.md) descreve o reset após a desconexão, o resgate de GP, os depósitos pelo Gremory, as vendas e os leilões. Os itens e o reset dependem da comprovação de compatibilidade. A instalação das tabelas e a ativação são separadas.
+
 ## Gestão local
 
 - **Gerenciar VIP.cmd** abre o painel WPF. Busque uma conta, escolha Ouro ou Diamante, confira a duração e revise a concessão. Apenas a conta beneficiada precisa estar desconectada e sem atividade offline. O painel não exige desligar os servidores.

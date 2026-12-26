@@ -197,11 +197,12 @@ internal static partial class Portal
             Listener.ExclusiveAddressUse=true;
             Listener.Start(12);
             IniciarVipPix();
+            IniciarCentral();
             int port=((IPEndPoint)Listener.LocalEndpoint).Port;
             Host="127.0.0.1:"+port;
             CookieName="MU_"+port;
             File.WriteAllText(Path.Combine(Base,TestMode?"instancia-teste.txt":"instancia-hard.txt"),Process.GetCurrentProcess().Id+" "+port,Encoding.ASCII);
-            while(!Exit && (manterPortalPix || DateTime.UtcNow.Ticks-Interlocked.Read(ref Last)<TimeSpan.FromMinutes(45).Ticks)) {
+            while(!Exit && (manterPortalPix || manterCentral || DateTime.UtcNow.Ticks-Interlocked.Read(ref Last)<TimeSpan.FromMinutes(45).Ticks)) {
                 if(!Listener.Pending()) { Thread.Sleep(30);continue; }
                 var client=Listener.AcceptTcpClient();
                 if(Slots.Wait(0)) ThreadPool.QueueUserWorkItem(Worker,client);

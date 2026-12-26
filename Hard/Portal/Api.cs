@@ -282,7 +282,7 @@ internal static partial class Portal {
                 string mime=path=="/"?"text/html":path=="/hard.css"?"text/css":"text/javascript";
                 string doc=File.ReadAllText(Path.Combine(Web,name)).Replace("{{NONCE}}",Nonce);
                 if(path=="/hard.js"){
-                    var extras=new[]{"campanhas.js","progresso-conta.js","operacao-hard.js","carteira.js","seguranca-conta.js","atividades.js","planejar.js","itens.js","mercado.js","senha-conta.js","reset-conta.js","metas-conta.js","joias-conta.js","desafios.js","extrato-zen.js","vip-pix.js"};
+                    var extras=new[]{"campanhas.js","progresso-conta.js","operacao-hard.js","carteira.js","seguranca-conta.js","atividades.js","planejar.js","itens.js","mercado.js","senha-conta.js","reset-conta.js","metas-conta.js","joias-conta.js","desafios.js","extrato-zen.js","vip-pix.js","central.js"};
                     doc=doc.Replace("/* MODULOS_DO_PORTAL */",String.Join("\n",extras.Select(f=>File.ReadAllText(Path.Combine(Web,f)))));
                 }
                 Reply(io,200,mime+"; charset=utf-8",Encoding.UTF8.GetBytes(doc));return true;
@@ -306,7 +306,7 @@ internal static partial class Portal {
                 var items=Rank(key.Substring(8));
                 if(items==null)Fail(io,404,"Classificação indisponível.");else Json(io,items);return true;
             }
-            if(!new[]{"painel","admin","progresso","operacao","indicacoes","carteira","seguranca","ofertas","senha","resetconta","metasconta","joiasconta","medalhas","extratozen","vippix","pedidospix","gestaopix"}.Contains(key)){Fail(io,404,"Página não encontrada.");return true;}
+            if(!new[]{"painel","admin","progresso","operacao","indicacoes","carteira","seguranca","ofertas","senha","resetconta","metasconta","joiasconta","medalhas","extratozen","vippix","pedidospix","gestaopix","central"}.Contains(key)){Fail(io,404,"Página não encontrada.");return true;}
             var s=Session(headers);
             if(s==null){Fail(io,401,"Entre na sua conta.");return true;}
             if((key=="admin"||key=="operacao"||key=="gestaopix")&&!s.Admin){Fail(io,403,"Requer permissão administrativa.");return true;}
@@ -319,6 +319,7 @@ internal static partial class Portal {
             }
             if(key=="senha"){Json(io,SenhaDisponivel(s));return true;}
             if(key=="ofertas"){Json(io,OfertasConta(s));return true;}
+            if(key=="central"){Json(io,ConsultaCentral(s));return true;}
             if(key=="resetconta"){Json(io,ResetConta(s));return true;}
             if(key=="metasconta"){Json(io,MetasConta(s));return true;}
             if(key=="joiasconta"){Json(io,JoiasConta(s));return true;}
@@ -366,6 +367,7 @@ internal static partial class Portal {
                 Json(io,new{ok=true},200,"");return;
             }
             if(s==null){Fail(io,401,"Faça login novamente.");return;}
+            if(path=="/api/central"){PedidoCentral(io,s,vals);return;}
             if(path=="/api/vippix"){VipPix(io,s,vals);return;}
             if(path=="/api/senha"){TrocarSenha(io,s,vals);return;}
             if(path=="/api/oferta"){Oferta(io,s,vals);return;}

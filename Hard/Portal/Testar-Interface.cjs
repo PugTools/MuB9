@@ -58,6 +58,27 @@ async function ver(route,arg='',esperado){
   const semImagem=await ver('vippix','',/Pix Copia e Cola/);
   assert.doesNotMatch(semImagem.html,/base64,/);
  const rel={ativo:false,teste:true,limite:50,pedidos:[],data:new Date().toISOString(),entregues:0,valorEntregue:0,pendentes:0,revisoes:0};
+ resultados.central={instalado:false};
+ await ver('central','',/estrutura de transações/);
+ const lote={id:'abcd1234',qtd:1,item:7181,atributos:'<amostra>'};
+ resultados.central={instalado:true,ativo:true,saldo:[{livre:true,zen:5000,gp:33}],banco:[lote,{...lote,qtd:10}],
+    depositos:[{id:lote.id,atributos:'Bless',nome:'Lab',fim:rel.data}],
+    personagens:[{nome:'Lab',nivel:400,master:1300,custo:1000000,feitos:0,zen:0,modo:'auto',teto:1000000}],
+    premios:[{id:lote.id,categoria:'evento',edicao:'beta',gp:15,fim:rel.data,estado:'pendente'}],
+    ofertas:[{...lote,modo:'direta',minimo:32,taxa:3,fim:rel.data},{...lote,modo:'leilao',minimo:32,taxa:5,fim:rel.data}],
+    vendas:[],extrato:[{chave:lote.id,dia:rel.data,descricao:'Compra',gp:0,zen:-100,taxa:0}]};
+ await ver('central','reset',/Desativar programação/);
+ const premios=(await ver('central','premios',/Resgatar GP/)).html;
+ assert.doesNotMatch(premios,/Emitir prêmio/);
+ resultados.painel.admin=true;
+ await ver('central','premios',/Emitir prêmio/);
+ resultados.painel.admin=false;
+ await ver('central','banco',/Desfazer pacote/);
+ await ver('central','mercado',/Reservar lance/);
+ await ver('central','extrato',/Compra/);
+ resultados.central.ativo=false;
+ const suspenso=(await ver('central','banco',/Só consulta/)).html;
+ assert.doesNotMatch(suspenso,/data-op=/);
  resultados.pedidospix=rel;
  await ver('pedidospix','',/Ainda não há pedidos/);
  rel.pedidos=[{criado:rel.data,estado:'entregue',plano:'Ouro',dias:30,referencia:'<amostra>',centavos:5990}];

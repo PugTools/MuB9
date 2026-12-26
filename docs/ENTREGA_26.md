@@ -1,5 +1,7 @@
 # MU B9 Hard · 26/12/2026
 
+**Atualização das 12h** · A [Central Hard](CENTRAL_HARD.md) recebeu sete tabelas próprias. O portal processa a fila local de reset e liquidação, com verificações de titular, saldo disponível, elegibilidade e estado salvo. As seções abaixo registram a entrega anterior, da madrugada.
+
 O jogo e o portal estão em operação local. A abertura de vendas e o acesso pela internet seguem desligados. O cadastro existente foi preservado.
 
 ## Como usar
@@ -43,4 +45,4 @@ O primeiro comando depende das evidências locais de partidas. Os registros de o
 
 ## O que falta validar
 
-A próxima verificação em jogo é repetir o combate com o monitor ligado. Também faltam os efeitos dos comandos e do VIP na sessão e a progressão avançada por classe. As entregas automáticas de prêmios, o passe premium, parte dos eventos personalizados, o banco de joias e a custódia do mercado continuam fora da operação real. A recuperação por e-mail, a publicação na AWS e os pagamentos reais dependem de integrações externas. A publicação do código no GitHub mantém o jogo, os bancos e o portal no computador do operador.
+A próxima verificação em jogo é repetir o combate com o monitor ligado. Também faltam os efeitos dos comandos e do VIP na sessão e a progressão avançada por classe. A seleção automática dos vencedores, o passe premium e parte dos eventos personalizados continuam pendentes. O banco e a custódia da Central precisam de unidades elegíveis no Gremory. A recuperação por e-mail, a publicação na AWS e os pagamentos reais dependem de integrações externas. A publicação do código no GitHub mantém o jogo, os bancos e o portal no computador do operador.

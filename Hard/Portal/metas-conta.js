@@ -13,7 +13,7 @@ async function metasConta(ctx,user) {
       <progress value="${atual}" max="${alvo}" aria-label="${descricoes[campo]}"></progress>
       ${muted(atingida?'Meta atingida no registro do jogo.':'Faltam '+n(objetivo-melhor.valor)+'.')}`);
   });
-  return page('Objetivos de GP',html`${playerNav(user,'metasconta')}
+  return page('Objetivos de GP',html`${playerNav(user,'metasconta')}${link('central/premios','Abrir recompensas','btn')}
     <div class="split"><span>Dia do servidor · ${dados.dia?.split('-').reverse().join('/')||'indisponível'}</span>${refresh}</div>
     ${note('Cada meta usa a melhor marca de um personagem da conta. As metas estão em avaliação e ainda não rendem GP.')}
     ${dados.personagens.length?html`${grid(painel)}<h2>Por personagem</h2>

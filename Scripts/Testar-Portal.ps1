@@ -50,7 +50,7 @@ try{
  $mural=Testar-Resposta '/api/mercado'|ConvertFrom-Json
  if(!$mural.historicoIsolado -or @($mural.historico).Count){throw 'Historico do mercado'}
  if(!$mural.indisponivel){throw 'Mercado ligado no laboratório'}
- foreach($privada in 'resetconta','senha','ofertas','metasconta','joiasconta','medalhas','extratozen','vippix','pedidospix','gestaopix'){
+ foreach($privada in 'resetconta','senha','ofertas','metasconta','joiasconta','medalhas','extratozen','vippix','pedidospix','gestaopix','central'){
   [void](Testar-Resposta ('/api/'+$privada) 401)
  }
  foreach($privada in 'senha','oferta'){
@@ -88,6 +88,12 @@ try{
  if($painel.login -ne $usuario -or $painel.admin){throw 'Conta da sessao'}
  [void](Testar-Resposta '/api/admin' 403)
  [void](Testar-Resposta '/api/gestaopix' 403)
+ $central=Testar-Resposta '/api/central'|ConvertFrom-Json
+ if($central.ativo -or !$central.teste){throw 'Central deve ficar isolada.'}
+ $refCentral=[guid]::NewGuid().ToString('N')
+ [void](Testar-Resposta '/api/central' 403 (@('premiar',$refCentral,'','LabB',10,'boss',0,'teste','confirmo') -join [char]10))
+ [void](Testar-Resposta '/api/central' 400 (@('executar',$refCentral,'','LabB',10,'auto',0,'','confirmo') -join [char]10))
+ [void](Testar-Resposta '/api/central' 409 (@('programar',$refCentral,'','LabB',1000000,'auto',0,'','confirmo') -join [char]10))
  if(@((Testar-Resposta '/api/pedidospix'|ConvertFrom-Json).pedidos).Count){throw 'Histórico inicial não está vazio'}
  $pix=Testar-Resposta '/api/vippix'|ConvertFrom-Json
  if(!$pix.teste -or !$pix.ativo -or $pix.dias -ne 30 -or $pix.pedido -or $pix.chave -ne 'inicio'){throw 'Simulador Pix indisponível'}

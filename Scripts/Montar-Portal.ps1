@@ -16,7 +16,7 @@ $contas=$contas.Replace('private static SqlConnection Abrir()','internal static 
 $argsC=@('/nologo','/target:winexe','/optimize+','/platform:x64','/r:System.Data.dll','/r:System.Net.Http.dll','/r:System.Xml.dll','/r:System.Security.dll','/r:System.Web.Extensions.dll',"/out:$tmp\$target")
 if($Teste){$argsC+='/define:HOMOLOGACAO';$argsC+="$src\Teste.cs"}
 $argsC+=@("$src\Servidor.cs","$src\Api.cs","$src\HistoricoZen.cs","$root\Hard\Vip\Perfil.cs","$tmp\Contas.cs")
-$argsC+=@('/r:System.Xml.Linq.dll',"$src\Campanhas.cs","$src\ProgressoConta.cs","$src\OperacaoHard.cs","$src\CarteiraConta.cs","$src\SegurancaConta.cs","$src\CatalogoItens.cs","$src\SenhaConta.cs","$src\Mercado.cs","$src\ResetConta.cs","$src\MetasConta.cs","$src\JoiasConta.cs","$src\Castelo.cs","$src\Desafios.cs","$src\ExtratoZen.cs","$src\VipEntrega.cs","$src\VipPix.cs")
+$argsC+=@('/r:System.Xml.Linq.dll',"$src\Campanhas.cs","$src\ProgressoConta.cs","$src\OperacaoHard.cs","$src\CarteiraConta.cs","$src\SegurancaConta.cs","$src\CatalogoItens.cs","$src\SenhaConta.cs","$src\Mercado.cs","$src\ResetConta.cs","$src\MetasConta.cs","$src\JoiasConta.cs","$src\Castelo.cs","$src\Desafios.cs","$src\ExtratoZen.cs","$src\VipEntrega.cs","$src\VipPix.cs","$src\Central.cs")
 & $csc @argsC
 if($LASTEXITCODE -ne 0){throw 'Falha ao compilar'}
 $dst=Join-Path $portal $target

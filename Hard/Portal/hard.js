@@ -490,7 +490,7 @@ function login(target) {
     ${muted('O operador local pode gerar um código com Autorizar painel.cmd. A validade é de três minutos.')}</details>
     ${submit('Entrar')}</form><a href="/cadastro">Criar uma conta</a></section>`);
 }
-const playerNav = (user,selected)=>html`<div class="split">${nav({painel:'Minha conta',vippix:'VIP por Pix',progresso:'Progresso',resetconta:'Meu reset',metasconta:'Objetivos de GP',medalhas:'Medalhas',extratozen:'Extrato de Zen',joiasconta:'Joias',planejar:'Atributos',carteira:'Baús e lojas',indicacoes:'Indicações',seguranca:'Segurança',suporte:'Meus chamados',...(user.admin?{admin:'Administração',operacao:'Operação'}:{})},selected)}
+const playerNav = (user,selected)=>html`<div class="split">${nav({painel:'Minha conta',central:'Central Hard',vippix:'VIP por Pix',progresso:'Progresso',resetconta:'Meu reset',metasconta:'Objetivos de GP',medalhas:'Medalhas',extratozen:'Extrato de Zen',joiasconta:'Joias',planejar:'Atributos',carteira:'Baús e lojas',indicacoes:'Indicações',seguranca:'Segurança',suporte:'Meus chamados',...(user.admin?{admin:'Administração',operacao:'Operação'}:{})},selected)}
     <div class="row">${refresh}<button type="button" data-logout class="outline">Sair</button></div></div>`;
 const attributes={forca:'Força',agilidade:'Agilidade',vitalidade:'Vitalidade',energia:'Energia',comando:'Comando'};
 const attrTable = ob=>table(Object.values(attributes),[Object.keys(attributes).map(k=>n(ob[k]))],undefined,'pairs');
@@ -724,6 +724,7 @@ async function privatePage(ctx) {
     ctx.session='Entrar'; return login(ctx.route);
   }
   ctx.session='Meu painel';
+  if(ctx.route==='central') return centralB9(ctx,user);
   if(ctx.route==='suporte') return support(user);
   if(ctx.route==='vippix')return lojaVip(ctx,user);
   if(ctx.route==='pedidospix')return page('Histórico de pedidos',html`${playerNav(user,'vippix')}${listaPix(ctx,await get('pedidospix'),false)}`);
@@ -1443,7 +1444,7 @@ function rules() {
     ${detail('Como relatar um erro?',html`<p>Entre no ${link('suporte','suporte')} e informe horário, personagem, mapa e mensagem exibida. Mantenha seus dados de acesso em sigilo.</p>`)}`)}`);
 }
 /* MODULOS_DO_PORTAL */
-const routes={inicio:home,mercado,vippix:privatePage,pedidospix:privatePage,senha:privatePage,resetconta:privatePage,metasconta:privatePage,medalhas:privatePage,extratozen:privatePage,joiasconta:privatePage,ranking,eventos:events,campanhas,atividades,itens,downloads,noticias:publications,guia:publications,classes:classesPage,
+const routes={inicio:home,mercado,central:privatePage,vippix:privatePage,pedidospix:privatePage,senha:privatePage,resetconta:privatePage,metasconta:privatePage,medalhas:privatePage,extratozen:privatePage,joiasconta:privatePage,ranking,eventos:events,campanhas,atividades,itens,downloads,noticias:publications,guia:publications,classes:classesPage,
   comandos:commands,missoes:quests,atlas,monstros:atlas,taxas:rates,planos:plans,reset,calculadoras:calculators,chaos,regras:rules,
   painel:privatePage,suporte:privatePage,admin:privatePage,carteira:privatePage,indicacoes:privatePage,
   progresso:privatePage,operacao:privatePage,seguranca:privatePage,planejar:privatePage};
