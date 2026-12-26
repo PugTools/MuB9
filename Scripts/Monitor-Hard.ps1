@@ -2,6 +2,8 @@
 [CmdletBinding()]
 param(
     [switch]$UmaVez,
+    [switch]$SemBackup,
+    [ValidateRange(0,1440)][int]$Ciclos=0,
     [switch]$SemSincronizacao,
     [ValidateRange(1,1440)][int]$IntervaloCatalogosMinutos=10,
     [ValidateRange(15,86400)][int]$IntervaloSegundos=60,
@@ -51,6 +53,7 @@ function Get-HardComponent([string]$Name) {
     if ($procs.Count -ne 1) { $alerts.Add("Processos duplicados em $Name."); return $item }
     $p=$procs[0]
     $item['pid']=$p.Id
+    if ($p.MainWindowTitle -match '(?:QSize|QueueSize)\s*:\s*(\d+)'){$item['fila']=[int]$Matches[1]}
     $item['ramMiB']=[Math]::Round($p.WorkingSet64/1MB,1)
     if ($p.MainWindowTitle -match 'PlayerCount\s*:\s*(\d+)/(\d+).*OffAttack\s*:\s*(\d+).*OffStore\s*:\s*(\d+)') {
         $item['jogadores']=[int]$Matches[1]
@@ -126,6 +129,7 @@ $acquired=$false
 try {
     try { $acquired=$mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $acquired=$true }
     if (!$acquired) { throw 'O monitor já está ativo nesta sessão do Windows.' }
+    $ciclo=0
     $retryAt=[datetime]::MinValue
     $nextSync=[datetime]::MinValue
     $lastSync=$null
@@ -134,6 +138,7 @@ try {
     $lastZen=$null
     $zenStatus=$null
     do {
+        $ciclo++
         $alerts=[Collections.Generic.List[string]]::new()
         $stamp=[DateTimeOffset]::Now
         $day=$stamp.ToString('yyyyMMdd')
@@ -191,7 +196,9 @@ try {
         if ($unready.Count) { $alerts.Add("Processos ou portas sem confirmação em $($unready -join ', ').") }
 
         try {
-            if (Test-HardDaily $day) {
+            if ($SemBackup) {
+                $report.backup='desativado para esta sessão'
+            } elseif (Test-HardDaily $day) {
                 $report.backup='confirmado'
             } elseif ($UmaVez) {
                 $report.backup='sem confirmação hoje'
@@ -207,7 +214,7 @@ try {
                 $retryAt=[datetime]::MinValue
             } else { $report.backup='aguarda nova tentativa' }
         } catch { $report.backup='falha'; $retryAt=[datetime]::UtcNow.AddHours(1) }
-        if ($report.backup -ne 'confirmado') { $alerts.Add("Backup diário $($report.backup).") }
+        if (!$SemBackup -and $report.backup -ne 'confirmado') { $alerts.Add("Backup diário $($report.backup).") }
         if(!$UmaVez -and !$SemSincronizacao){
             if($null -eq $report.discoLivreGiB -or $report.discoLivreGiB -lt $MinimoLivreGB){
                 $report['catalogos']='adiado por espaço em disco'
@@ -260,8 +267,34 @@ try {
             Add-HardLine "$day-alertas.jsonl" ([ordered]@{instante=$report.instante;alertas=$report.alertas})
             foreach ($message in $alerts) { Write-Warning $message }
         }
-        if (!$UmaVez) { Start-Sleep -Seconds $IntervaloSegundos }
-    } until ($UmaVez)
+        if (!$UmaVez) {
+            # Uma amostra por segundo, sem ler a memória ou o tráfego de rede.
+            $normal=@($report.processos | Where-Object {$_.nome -eq 'GameServer' -and $_.pronto})
+            if($normal.Count -ne 1){Start-Sleep -Seconds $IntervaloSegundos;continue}
+            $amostras=0;$pico=0;$soma=0L;$ocupadas=0;$picoEm=$null;$comCliente=0
+            $inicio=[DateTimeOffset]::Now
+            $cliente=Join-Path $root 'Client S20.2-3\[MUDevs Emulator] Base Client S20.2-3\main.exe'
+            $duracao=[Diagnostics.Stopwatch]::StartNew()
+            while($duracao.Elapsed.TotalSeconds -lt $IntervaloSegundos){
+                $mundo=Get-Process -Id $normal[0].pid -ErrorAction SilentlyContinue
+                if(!$mundo -or $mundo.Path -ne "$srv\GameServer\GameServer.exe"){break}
+                if($mundo.MainWindowTitle -match 'QSize\s*:\s*(\d+)'){
+                    $fila=[int]$Matches[1]
+                    if(!$amostras -or $fila -gt $pico){$pico=$fila;$picoEm=[DateTimeOffset]::Now.ToString('o')}
+                    if($fila -gt 0){$ocupadas++}
+                    if(Get-Process -Name main -ErrorAction SilentlyContinue | Where-Object {$_.Path -eq $cliente}){$comCliente++}
+                    $soma+=$fila;$amostras++
+                }
+                Start-Sleep -Milliseconds 1000
+            }
+            if($amostras){
+                $fim=[DateTimeOffset]::Now
+                $linhaFila=[ordered]@{inicio=$inicio.ToString('o');fim=$fim.ToString('o');amostras=$amostras;cliente=$comCliente;comFila=$ocupadas;media=[math]::Round($soma/$amostras,2);pico=$pico;picoEm=$picoEm}
+                Add-HardLine ($fim.ToString('yyyyMMdd')+'-fila.jsonl') $linhaFila
+                Write-Host ("Fila do mundo | pico {0} | com fila {1}/{2} | cliente detectado {3}/{2}" -f $pico,$ocupadas,$amostras,$comCliente)
+            }else{Start-Sleep -Seconds 1}
+        }
+    } until ($UmaVez -or ($Ciclos -gt 0 -and $ciclo -ge $Ciclos))
 } finally {
     if ($acquired) { $mutex.ReleaseMutex() }
     $mutex.Dispose()

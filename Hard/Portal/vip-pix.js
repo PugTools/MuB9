@@ -114,7 +114,7 @@ async function lojaVip(ctx,user){
     }else if(travado)$('#pixCheck').onclick=()=>navigate();
   };
   return page('VIP por Pix',html`${playerNav(user,'vippix')}
-    <div class="split"><b>Conta · ${user.login}</b>${link('planos','Comparar benefícios')}</div>
+    <div class="split"><b>Conta · ${user.login}</b>${nav({pedidospix:'Minhas compras',planos:'Comparar benefícios'})}</div>
     ${!d.ativo?note('Pix indisponível. As compras estão fechadas neste servidor.'):''}
     ${d.teste?note('Ambiente de teste. Sem movimentação financeira.'):''}
     ${d.mensagem?note(d.mensagem):''}
@@ -125,4 +125,32 @@ async function lojaVip(ctx,user){
        <p>3. Aguarde a confirmação do Mercado Pago. O portal verifica o pedido e libera o VIP na conta indicada.</p>
        ${muted('Não envie senhas, CPF ou comprovantes pelo suporte. Use a referência do pedido.')}`)}
     </div>`);
+}
+
+// O histórico não recebe documento, e-mail, dados de autenticação ou códigos de pagamento.
+function listaPix(ctx, dados, admin) {
+  const estados={criando:'Em criação',pendente:'A pagar',conferindo:'Confirmação bancária',
+    aguardando:'Aguardando saída do jogo',entregue:'VIP entregue',cancelado:'Cancelado',expirado:'Expirado',revisao:'Em análise'};
+  const linhas=dados.pedidos;
+  if(linhas.length)ctx.mount=()=>paginate(q=>linhas.filter(r=>
+    (!$('#pixEstado').value||r.estado===$('#pixEstado').value)&&
+    norm([r.plano,r.referencia,estados[r.estado]].join(' ')).includes(q)),
+    itens=>table(['Data em Brasília','Plano','Valor','Situação','Referência'],itens.map(r=>[
+      date(r.criado),r.plano+' · '+n(r.dias)+' dias',money(r.centavos),
+      html`<span class="pix-badge pix-${r.estado}">${estados[r.estado]||'Conferir'}</span>`,
+      html`<code class="pix-ref">${r.referencia}</code>`])),12);
+  return html`<div class="split"><h2>${admin?'Pedidos de todas as contas':'Minhas compras VIP'}</h2>
+    ${admin?pill(dados.ativo===null?'Verificar configuração':dados.ativo?'Vendas habilitadas':'Vendas desativadas'):link('vippix','Voltar ao Pix','btn')}</div>
+    ${dados.teste?note('Simulação local, sem movimentação financeira.'):''}
+    ${dados.erros?note('Leitura incompleta. Confira os registros protegidos com o responsável pelo servidor.'):''}
+    <div class="pix-resumo">
+      <div><small>Pedidos entregues</small><strong>${n(dados.entregues)}</strong></div>
+      <div><small>Valor dos entregues</small><strong>${money(dados.valorEntregue)}</strong></div>
+      <div><small>Em andamento</small><strong>${n(dados.pendentes)}</strong></div>
+      <div><small>Em análise</small><strong>${n(dados.revisoes)}</strong></div>
+    </div>
+    ${muted('Consulta em '+date(dados.data)+' · '+(dados.mais?'Recorte dos '+dados.limite+' registros mais recentes.':'Registros locais disponíveis.')+' Os valores são brutos, sem ajuste de taxas e devoluções posteriores.')}
+    ${admin?detail('Como conferir um pedido',muted('Busque a referência informada no chamado. Confira o valor e a situação no Mercado Pago antes de qualquer intervenção. Não repita a concessão de uma compra em análise.')):muted('Se precisar de ajuda, informe a referência em Meus chamados. Não envie CPF, senha ou código de pagamento.')}
+    ${linhas.length?listControls('Buscar pedido',[select('pixEstado','Situação',[['','Todas'],...Object.entries(estados)])],'Referência ou plano'):
+      note('Ainda não há pedidos para exibir.')}`;
 }

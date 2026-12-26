@@ -306,13 +306,17 @@ internal static partial class Portal {
                 var items=Rank(key.Substring(8));
                 if(items==null)Fail(io,404,"Classificação indisponível.");else Json(io,items);return true;
             }
-            if(!new[]{"painel","admin","progresso","operacao","indicacoes","carteira","seguranca","ofertas","senha","resetconta","metasconta","joiasconta","medalhas","extratozen","vippix"}.Contains(key)){Fail(io,404,"Página não encontrada.");return true;}
+            if(!new[]{"painel","admin","progresso","operacao","indicacoes","carteira","seguranca","ofertas","senha","resetconta","metasconta","joiasconta","medalhas","extratozen","vippix","pedidospix","gestaopix"}.Contains(key)){Fail(io,404,"Página não encontrada.");return true;}
             var s=Session(headers);
             if(s==null){Fail(io,401,"Entre na sua conta.");return true;}
-            if((key=="admin"||key=="operacao")&&!s.Admin){Fail(io,403,"Requer permissão administrativa.");return true;}
+            if((key=="admin"||key=="operacao"||key=="gestaopix")&&!s.Admin){Fail(io,403,"Requer permissão administrativa.");return true;}
             if(key=="progresso"){Json(io,ProgressoConta(s));return true;}
             if(key=="operacao"){Json(io,OperacaoHard());return true;}
             if(key=="vippix"){Json(io,EstadoVipPix(s));return true;}
+            if(key=="pedidospix"||key=="gestaopix"){
+                if(!Allow("extrato-pix."+s.User,18,60)){Fail(io,429,"Aguarde antes de consultar novamente.");return true;}
+                Json(io,ExtratoPix(s,key=="gestaopix"));return true;
+            }
             if(key=="senha"){Json(io,SenhaDisponivel(s));return true;}
             if(key=="ofertas"){Json(io,OfertasConta(s));return true;}
             if(key=="resetconta"){Json(io,ResetConta(s));return true;}

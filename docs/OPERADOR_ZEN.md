@@ -2,7 +2,7 @@
 
 [OperadorZen.ps1](../Hard/Transacoes/OperadorZen.ps1) é uma ferramenta de manutenção. Ela transfere Zen entre a mochila e o baú principal da mesma conta. O depósito reduz o saldo da mochila. O saque reduz o saldo do baú. O total permanece igual. A rotina não movimenta itens, joias, moedas de loja, baús extras ou saldos de outra conta.
 
-**A instalação do registro de recibos fica pendente de autorização administrativa.** O operador não cria o registro ao iniciar. Até a instalação, a via real recusa movimentações. O modo isolado continua disponível.
+**Em 26/12/2026, a instalação local recebeu a tabela vazia `MuOnline.dbo.B9ZenRecibo`.** Foram conferidas a chave primária, as 14 colunas e as 11 restrições de verificação. A autorização contemplou somente a estrutura. Nenhum saldo foi movimentado. A consulta de **Operação** resume depósitos e saques por dia UTC nos últimos 30 dias.
 
 ## Extrato no portal
 
@@ -26,7 +26,9 @@ O ensaio usa uma conexão de memória compartilhada com `tempdb`. As tabelas loc
 
 O resultado esperado inclui dois recibos fictícios e 9.000 Zen ao final. A primeira tentativa força uma falha na atualização do baú após a mudança na mochila. O teste confere se a transação reverteu a primeira escrita. Também cobre depósito, repetição, chave reaproveitada com outro valor, prévia antiga, saldo insuficiente, sessão, loja, baú protegido, vínculo divergente, teto reduzido, saque, histórico e marcadores de itens. Os casos de conflito são sequenciais. A integração com o cliente e a disputa entre processos reais exigem uma validação independente.
 
-## Antes de usar a via real
+## Instalação em outro ambiente
+
+Pule as etapas 1 a 3 quando a tabela já existir. A ferramenta não instala a tabela ao iniciar. Uma movimentação real exige autorização separada.
 
 1. Obtenha autorização específica para a instalação do registro e confirme os limites de operação pretendidos. Encerre normalmente os mundos, serviços do MU, Server Manager, MuEditor e portal. Mantenha o SQL local em execução. Não permita reinicialização desses processos durante a operação.
 2. O administrador deve revisar [OperadorZen.Recibos.sql](../Hard/Transacoes/OperadorZen.Recibos.sql). O arquivo prevê somente a nova tabela `dbo.B9ZenRecibo`, com chave única e verificações de conservação. Recusa substituir um objeto existente ou instalar com atividade detectada. Não há concessão de permissões, serviço adicional ou criação de banco.

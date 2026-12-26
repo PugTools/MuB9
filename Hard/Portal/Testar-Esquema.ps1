@@ -12,6 +12,9 @@ function Get-TrechoConsulta([string]$Arquivo,[string]$Inicio){
 }
 $base=Get-TrechoConsulta 'ProgressoConta.cs' 'const string DonosProgresso = @"'
 $consultas=[ordered]@{
+ RecibosZen=$base+(Get-TrechoConsulta 'ExtratoZen.cs' 'const string ConsultaRecibosZen=@"')
+ BancoZen=Get-TrechoConsulta 'OperacaoHard.cs' 'var bancoZen=OpLer(@"'
+ ProgressoConvite=Get-TrechoConsulta 'CarteiraConta.cs' 'cmd.CommandText=@"'
  ExtratoZen=$base+(Get-TrechoConsulta 'ExtratoZen.cs' 'const string ConsultaSaldosZen=@"')
  Castelo=Get-TrechoConsulta 'Castelo.cs' 'const string CicloCasteloSql=@"'
  Joias=$base+(Get-TrechoConsulta 'JoiasConta.cs' 'const string JoiasContaSql=@"')
@@ -28,7 +31,7 @@ try{
  foreach($nome in $consultas.Keys){
   $q=$c.CreateCommand()
   $q.CommandTimeout=10
-  $q.CommandText="SELECT column_ordinal,system_type_name,error_number,error_message FROM sys.dm_exec_describe_first_result_set(@consulta,N'@u varchar(10)',0) ORDER BY column_ordinal"
+  $q.CommandText="SELECT column_ordinal,system_type_name,error_number,error_message FROM sys.dm_exec_describe_first_result_set(@consulta,N'@u varchar(10),@base date',0) ORDER BY column_ordinal"
   $q.Parameters.Add('@consulta',[Data.SqlDbType]::NVarChar,-1).Value=$consultas[$nome]
   $r=$q.ExecuteReader()
   $tipos=@()

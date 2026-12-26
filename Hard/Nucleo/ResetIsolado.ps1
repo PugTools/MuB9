@@ -154,4 +154,12 @@ SELECT (SELECT COUNT(*) FROM @Faixas) AS Faixas,
             FalhaInduzida=$rd['FalhaInduzida']
         }
     }finally{$rd.Dispose()}
+    if($classes.Count -ne 15 -or @($classes|Where-Object {$_.evolucoes[-1].id -ne 5}).Count){throw 'Verificar catálogo das quinze famílias.'}
+    $cmd.Parameters.Add('@classes',[Data.SqlDbType]::NVarChar,-1).Value=[IO.File]::ReadAllText((Join-Path $PSScriptRoot 'classes.json'))
+    $cmd.CommandText=[IO.File]::ReadAllText((Join-Path $PSScriptRoot 'ResetTransacional.sql'))
+    $rd=$cmd.ExecuteReader()
+    try{
+        if(!$rd.Read() -or $rd['casos'] -ne 240 -or $rd['origens'] -ne 2 -or $rd['reversoes'] -ne 2){throw 'Lote transacional sem confirmação.'}
+        'Transações isoladas OK. 15 classes × 16 faixas, 9 recusas, 2 reversões e reenvios sem duplicar o débito.'
+    }finally{$rd.Dispose()}
 }finally{$cmd.Dispose();$cn.Dispose()}

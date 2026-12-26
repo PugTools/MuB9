@@ -86,6 +86,7 @@ internal static partial class Portal {
     }
 #if HOMOLOGACAO
     static readonly Dictionary<string,PedidoPix> pixFicticios=new Dictionary<string,PedidoPix>();
+    static readonly Dictionary<string,PedidoPix> arquivoTestePix=new Dictionary<string,PedidoPix>();
     static long numeroTeste=100000;
 #endif
     static PedidoPix ObterPix(string chave){
@@ -93,34 +94,52 @@ internal static partial class Portal {
         lock(pixFicticios){PedidoPix p;return pixFicticios.TryGetValue(chave,out p)?p:null;}
 #else
         var p=LerPix<PedidoPix>(Path.Combine(pastaPix,chave+".pedido"));
-        if(p!=null&&(p.usuario==null||chave!=ChavePix(p.usuario)||!PedidoVipPermitido(p.usuario,p.nivel,p.dias)||
-            p.dias!=30||p.titular<=0||!Regex.IsMatch(p.referencia??"",@"\Ab9-[a-f0-9]{32}\z")||
-            (!String.IsNullOrEmpty(p.pagamento)&&!Regex.IsMatch(p.pagamento,@"\A[1-9][0-9]{0,18}\z"))))
-            throw new InvalidDataException();
+        if(p!=null&&(!RegistroPixValido(p)||chave!=ChavePix(p.usuario)))throw new InvalidDataException();
         return p;
 #endif
     }
     static void GuardarPix(PedidoPix p){
+        if(!RegistroPixValido(p))throw new InvalidDataException();
         string chave=ChavePix(p.usuario);
 #if HOMOLOGACAO
-        lock(pixFicticios)pixFicticios[chave]=p;
+        lock(pixFicticios){
+            PedidoPix anterior;
+            if(pixFicticios.TryGetValue(chave,out anterior)&&anterior.referencia!=p.referencia){
+                if(anterior.titular!=p.titular||emCursoPix.Contains(anterior.estado))throw new InvalidOperationException();
+                arquivoTestePix[anterior.referencia]=anterior;
+            }
+            pixFicticios[chave]=p;
+        }
 #else
         Directory.CreateDirectory(pastaPix);
         if((File.GetAttributes(pastaPix)&FileAttributes.ReparsePoint)!=0)throw new InvalidDataException();
         var arquivo=Path.Combine(pastaPix,chave+".pedido");
-        string tmp=arquivo+"."+Guid.NewGuid().ToString("N")+".tmp";
-        var b=ProtectedData.Protect(Encoding.UTF8.GetBytes(JsonPix().Serialize(p)),null,DataProtectionScope.CurrentUser);
-        using(var f=new FileStream(tmp,FileMode.CreateNew,FileAccess.Write,FileShare.None)){
-            f.Write(b,0,b.Length); f.Flush(true);
-        }
-        if(File.Exists(arquivo)){
+        bool existe=File.Exists(arquivo);
+        if(existe){
             var anterior=ObterPix(chave);
+            if(anterior.titular!=p.titular)throw new InvalidOperationException();
             if(anterior.referencia!=p.referencia){
                 if(emCursoPix.Contains(anterior.estado))throw new InvalidOperationException();
-                File.Copy(arquivo,Path.Combine(pastaPix,anterior.referencia+".encerrado"),false);
+                string destino=Path.Combine(pastaPix,chave+"-"+anterior.referencia+".encerrado");
+                if(File.Exists(destino)){
+                    var salvo=LerPix<PedidoPix>(destino);
+                    if(!RegistroPixValido(salvo)||JsonPix().Serialize(salvo)!=JsonPix().Serialize(anterior))throw new InvalidDataException();
+                }else File.Copy(arquivo,destino,false);
             }
-            File.Replace(tmp,arquivo,null);
-        }else File.Move(tmp,arquivo);
+        }
+        string tmp=arquivo+"."+Guid.NewGuid().ToString("N")+".tmp";
+        var b=ProtectedData.Protect(Encoding.UTF8.GetBytes(JsonPix().Serialize(p)),null,DataProtectionScope.CurrentUser);
+        bool criado=false;
+        try{
+            using(var f=new FileStream(tmp,FileMode.CreateNew,FileAccess.Write,FileShare.None)){
+                criado=true;
+                f.Write(b,0,b.Length);f.Flush(true);
+            }
+            if(existe)File.Replace(tmp,arquivo,null);else File.Move(tmp,arquivo);
+            criado=false;
+        }finally{
+            if(criado)File.Delete(tmp);
+        }
 #endif
     }
     static bool CpfPix(string cpf){
@@ -238,9 +257,84 @@ internal static partial class Portal {
             chave=p==null?"inicio":p.referencia,mensagem=aviso,
             pedido=p==null?null:new{p.plano,p.referencia,p.centavos,p.estado,p.expira,p.qr,p.copia}};
     }
+    static int IdentidadePix(Sessao s){
+#if HOMOLOGACAO
+        lock(TravaEntregaVip)return SimularTitularVip(s.User).Id;
+#else
+        var pessoas=Rows("SELECT TOP 2 memb_guid codigo FROM dbo.MEMB_INFO WHERE memb___id=@u AND bloc_code='0'",s.User);
+        if(pessoas.Count!=1)throw new InvalidOperationException("Conta indisponível.");
+        int id=Convert.ToInt32(pessoas[0]["codigo"]);
+        if(id<=0)throw new InvalidDataException();
+        return id;
+#endif
+    }
+    static PedidoPix PedidoDaConta(Sessao s,string chave){
+        var p=ObterPix(chave);
+        if(p!=null&&(p.titular!=IdentidadePix(s)||!String.Equals(s.User,p.usuario,StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException("Revisar o vínculo do pedido.");
+        return p;
+    }
+    static bool RegistroPixValido(PedidoPix p){
+        return p!=null&&PedidoVipPermitido(p.usuario,p.nivel,p.dias)&&p.dias==30&&p.titular>0&&
+            ((p.plano=="Ouro"&&p.nivel==2&&p.centavos==5990)||(p.plano=="Diamante"&&p.nivel==3&&p.centavos==14990))&&
+            Regex.IsMatch(p.referencia??"",@"\Ab9-[a-f0-9]{32}\z")&&
+            Regex.IsMatch(p.recebedor??"",@"\A[1-9][0-9]{0,17}\z")&&
+            (String.IsNullOrEmpty(p.pagamento)||Regex.IsMatch(p.pagamento,@"\A[1-9][0-9]{0,18}\z"))&&
+            (emCursoPix.Contains(p.estado)||p.estado=="entregue"||p.estado=="cancelado"||p.estado=="expirado")&&
+            UtcPix(p.expira)>UtcPix(p.criado);
+    }
+    // A tela consulta o registro local. Não há POST de reprocessamento nem concessão manual.
+    static object ExtratoPix(Sessao s,bool geral){
+        if(geral&&!s.Admin)throw new InvalidOperationException();
+        int id=geral?0:IdentidadePix(s), limite=geral?200:50;
+        string k=geral?null:ChavePix(s.User);
+        var itens=new List<PedidoPix>();
+        int erros=0;
+        bool mais=false;
+#if HOMOLOGACAO
+        lock(pixFicticios){
+            foreach(var p in pixFicticios.Values.Concat(arquivoTestePix.Values)){
+                if(!RegistroPixValido(p)){erros++;continue;}
+                if(geral||(p.titular==id&&ChavePix(p.usuario)==k))
+                    itens.Add(JsonPix().Deserialize<PedidoPix>(JsonPix().Serialize(p)));
+            }
+        }
+#else
+        if(Directory.Exists(pastaPix)){
+            var dir=new DirectoryInfo(pastaPix);
+            if((dir.Attributes&FileAttributes.ReparsePoint)!=0)throw new InvalidDataException();
+            var arquivos=dir.EnumerateFiles(geral?"*.pedido":k+".pedido")
+               .Concat(dir.EnumerateFiles(geral?"*.encerrado":k+"-*.encerrado"))
+               .OrderByDescending(f=>f.LastWriteTimeUtc).Take(limite+1).ToArray();
+            mais=arquivos.Length>limite;
+            foreach(var f in arquivos){
+                try{
+                    var p=LerPix<PedidoPix>(f.FullName);
+                    if(!RegistroPixValido(p)){erros++;continue;}
+                    var prefixo=ChavePix(p.usuario);
+                    if(f.Name!=prefixo+".pedido"&&f.Name!=prefixo+"-"+p.referencia+".encerrado"&&f.Name!=p.referencia+".encerrado"){
+                        erros++;continue;
+                    }
+                    if(geral||(p.titular==id&&prefixo==k&&String.Equals(s.User,p.usuario,StringComparison.OrdinalIgnoreCase)))itens.Add(p);
+                }catch(Exception){erros++;}
+            }
+        }
+#endif
+        var lista=itens.GroupBy(p=>p.referencia).Select(g=>g.First()).OrderByDescending(p=>UtcPix(p.criado)).ToList();
+        mais=mais||lista.Count>limite;
+        var recorte=lista.Take(limite).ToArray();
+        bool? ativo=null;
+        try{var c=ConfiguracaoPix();ativo=c!=null&&c.habilitado;}catch(Exception){erros++;}
+        return new {teste=TestMode,ativo,limite,mais,erros,
+            data=DateTime.UtcNow.ToString("o"),entregues=recorte.Count(p=>p.estado=="entregue"),
+            valorEntregue=recorte.Where(p=>p.estado=="entregue").Sum(p=>(long)p.centavos),
+            pendentes=recorte.Count(p=>emCursoPix.Contains(p.estado)&&p.estado!="revisao"),
+            revisoes=recorte.Count(p=>p.estado=="revisao"),
+            pedidos=recorte.Select(p=>new {p.referencia,p.criado,p.expira,p.plano,p.dias,p.centavos,p.estado}).ToArray()};
+    }
     static object EstadoVipPix(Sessao s){
         string k=ChavePix(s.User);
-        lock(TravaPix(k))return DescreverPix(ConfiguracaoPix(),ObterPix(k));
+        lock(TravaPix(k))return DescreverPix(ConfiguracaoPix(),PedidoDaConta(s,k));
     }
     static void VipPix(Stream io,Sessao s,string[] v){
         if(v.Any(x=>x.Length>254||x.Any(char.IsControl))||!(v.Length==1&&v[0]=="consultar"||v.Length==6&&v[0]=="criar")){
@@ -250,7 +344,7 @@ internal static partial class Portal {
         string k=ChavePix(s.User);
         if(!Allow("pix"+k+(novo?"novo":"ler"),novo?6:18,60)){Fail(io,429,"Aguarde antes de atualizar.");return;}
         lock(TravaPix(k)){
-            var p=ObterPix(k);
+            var p=PedidoDaConta(s,k);
             var c=ConfiguracaoPix();
             if(novo){
                 if(c==null||!c.habilitado){Fail(io,403,"O Pix ainda não foi habilitado.");return;}

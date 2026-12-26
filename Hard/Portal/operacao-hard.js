@@ -21,10 +21,21 @@ async function operacaoHard(ctx,user) {
       r.nome,n(r.instancias),porta(r.porta,r.tcpAtivo),porta(r.udp,r.udpAtivo),date(r.desde),n(r.memoria)
     ]),undefined,'pairs')}
     ${muted('Cada executável é identificado pela sua pasta. A escuta indica a porta local no Windows. A titularidade do processo e o acesso externo dependem de verificação separada.')}
-    ${table(['Mundo','Jogadores','Ataques offline','Lojas offline','Monstros','Vagas de monstros'],d.servicos.filter(r=>r.mundo).map(r=>[
-      r.nome,n(r.jogadores),n(r.ataques),n(r.lojas),r.limite==null?'—':n(r.criaturas)+' / '+n(r.limite),r.limite==null?'—':n(r.limite-r.criaturas)
+    ${table(['Mundo','Fila agora','Jogadores','Ataques offline','Lojas offline','Monstros','Vagas de monstros'],d.servicos.filter(r=>r.mundo).map(r=>[
+      r.nome,n(r.fila),n(r.jogadores),n(r.ataques),n(r.lojas),r.limite==null?'—':n(r.criaturas)+' / '+n(r.limite),r.limite==null?'—':n(r.limite-r.criaturas)
     ]),undefined,'pairs')}
     ${muted('Contadores das janelas dos mundos. Os jogadores podem incluir atividades offline. Confira os três contadores antes de programar uma parada.')}
+    <h2 class="stacked">Fila do mundo normal</h2>
+    ${d.filaMundo?.length?html`
+      ${muted('Até 60 intervalos dos últimos 15 minutos. O pico é a maior fila observada na janela do servidor. A coluna Cliente registra em quantas amostras o jogo estava aberto neste PC.')}
+      ${table(['Fim do intervalo','Pico','Horário do pico','Média','Com fila','Cliente'],d.filaMundo.map(r=>[
+        date(r.fim),n(r.pico),new Date(r.picoEm).toLocaleTimeString('pt-BR',{timeZone:zone}),n(r.media),
+        n(r.comFila)+' / '+n(r.amostras),n(r.cliente)+' / '+n(r.amostras)]))}
+      ${muted('Compare o horário da falha de magia com o pico de fila. O contador sozinho não mede latência, quadros por segundo ou dano.')}`:
+      muted('Sem amostras recentes. Abra Monitorar MU.cmd e mantenha a janela aberta durante a partida.')}
+    <h2 class="stacked">Recibos de Zen</h2>
+    ${muted('Últimos 30 dias em UTC. Depósitos e saques pelo operador apenas transferem Zen entre mochila e baú. A movimentação nativa do jogo fica fora deste extrato.')}
+    ${d.bancoZen?table(['Dia UTC','Movimentos','Depósitos','Saques'],d.bancoZen.map(r=>[mostraDia(r.dia),n(r.movimentos),n(r.depositos),n(r.saques)]),'Nenhuma movimentação do operador no período.'):unavailable()}
     <h2 class="stacked">Estoque salvo</h2>
     ${grid([
       card('Patrimônio em Zen',saldo?html`${line('Contas conciliadas',n(soma(saldo,'grupos')))}${line('Zen nessas contas',n(soma(saldo,'zen')))}

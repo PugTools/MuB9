@@ -158,3 +158,11 @@ footer{margin-top:42px;border-top:1px solid var(--line);background:#0a0e14;color
 #pixCode{font:13px/1.5 Consolas,monospace;word-break:break-all;min-height:90px}
 #pixMsg{color:var(--gold)}
 @media(max-width:760px){.grid.pix-grid{grid-template-columns:1fr}.pix-grid .pix-plan{padding:12px;gap:7px}.pix-grid form{padding:14px}}
+.pix-resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(188px,100%),1fr));gap:12px;margin:16px 0}
+.pix-resumo>div{padding:18px;border:1px solid #b39a624a;border-radius:14px;background:linear-gradient(130deg,#22304b70,#0a1226aa)}
+.pix-resumo strong{display:block;color:#ffe7ab;font-size:1.55rem;font-variant-numeric:tabular-nums}
+.pix-resumo small{display:block;color:#b9c6db;margin-bottom:5px}
+.pix-ref{white-space:normal;overflow-wrap:anywhere;font-size:.83rem}
+.pix-badge{display:inline-block;white-space:normal;padding:4px 10px;border-radius:10px;background:#76603244;color:#fee09d}
+.pix-entregue{color:#b4f7d5;background:#194139}.pix-revisao{color:#ffcbc6;background:#602d36}
+.pix-expirado,.pix-cancelado{color:#c7d2e4;background:#273248}

@@ -8,6 +8,14 @@ Entre pelo **Portal MU.cmd** e acesse **VIP por Pix** na conta. Saia do jogo e e
 
 Use o QR Code ou o Pix Copia e Cola uma única vez. O código tem prazo de 45 minutos. Se um pedido ficar em conferência, aguarde o resultado. Informe somente a referência ao operador se precisar de atendimento. Se voltar ao jogo antes de receber o plano, saia novamente para permitir a entrega.
 
+## Consultar compras
+
+Em **VIP por Pix → Minhas compras** (`#pedidospix`), o jogador encontra até 50 pedidos associados ao login e ao identificador da conta. O operador autorizado encontra até 200 pedidos em **Administração → Pedidos Pix** (`#admin/pix`). Os totais se referem à seleção exibida. A consulta mostra a referência, o plano, o valor, os horários e o estado. Ela não libera VIP nem faz outra cobrança.
+
+Quando um pedido encerrado dá lugar a outra compra, o portal arquiva o registro anterior. Após uma interrupção, o extrato agrupa as cópias pela referência. Se o painel sinalizar registros ilegíveis, confira a identidade do usuário Windows que executa o portal antes de conciliar os pedidos. Preserve os arquivos para a conferência.
+
+O [ensaio de pedidos](../Hard/Portal/Testar-PedidosPix.ps1) executa a leitura e a gravação protegidas em pasta temporária, com contas simuladas. Ele também verifica a recusa de pedidos concorrentes em sequência e o tratamento de registros corrompidos.
+
 ## Para o operador
 
 As vendas reais começam **desativadas**. O laboratório usa uma simulação sem tráfego financeiro. Ele não valida uma conta comercial, as respostas reais da API nem o destino do dinheiro.

@@ -59,7 +59,10 @@ async function indicacoes(ctx,user) {
       <button type="button" data-copy="${d.codigo}">Copiar código</button>`:
     html`<form method="post" data-action="gerarcodigo">${submit('Gerar meu código')}</form>`;
   const vinculo=d.vinculo?html`${line('Indicação registrada',date(d.vinculo))}
-      ${muted('Esta conta já está vinculada.')}`:
+      ${d.marco?html`${line('Aumento no maior contador de resets',n(Math.max(0,Number(d.conta?.resets??0)-d.marco.resets)))}
+        ${line('Caça com abates após o dia do convite',n(Math.floor(d.marco.segundos/60))+' min')}
+        ${muted('A contagem usa os dias após '+d.marco.desde.split('-').reverse().join('/')+' no relógio do servidor. O primeiro dia é excluído para não somar caça anterior ao vínculo.')}`:
+        muted('Vínculo registrado sem marco inicial. O histórico anterior não será tratado como progresso novo.')}`:
     html`<form method="post" data-action="vincular">
       <label>Código de quem convidou você<input name="convite" minlength="16" maxlength="16" pattern="[a-fA-F0-9]{16}" required
         title="16 caracteres, usando os números de 0 a 9 e as letras de A a F" autocomplete="off" spellcheck="false"></label>

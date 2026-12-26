@@ -81,7 +81,14 @@ function Get-VinculosGP($Rows){
   }
   $data=ConvertTo-InstanteGP $r.Vinculo
   if($data -lt $criados[$r.Origem] -or $data -lt $criados[$r.Dono]){throw 'Cronologia de indicação inválida.'}
-  [pscustomobject]@{Destino=$r.Origem;Convidado=$r.Dono;VinculoUTC=$data.ToString('o')}
+  $diaBase=$null;$resetBase=$null
+  if($null -ne $r['DiaBase'] -or $null -ne $r['ResetBase']){
+   if($r['ResetBase'] -isnot [int] -or $r['ResetBase'] -lt 0 -or $r['DiaBase'] -isnot [string]){throw 'Marco inicial inválido.'}
+   $diaBase=[datetime]::ParseExact($r['DiaBase'],'yyyy-MM-dd',[cultureinfo]::InvariantCulture)
+   if([math]::Abs(($diaBase-$data.Date).TotalDays) -gt 1){throw 'Data do marco incompatível.'}
+   $resetBase=$r['ResetBase']
+  }
+  [pscustomobject]@{Destino=$r.Origem;Convidado=$r.Dono;VinculoUTC=$data.ToString('o');DiaBase=$diaBase;ResetBase=$resetBase}
  }
 }
 function Get-PoliticaGP {
@@ -106,7 +113,7 @@ function Get-PoliticaGP {
  if($ativos.Count -ne $fontes.Count){throw 'Faltam referências de missão.'}
  [pscustomobject]@{Limites=$regras;Metas=$ativos}
 }
-function Get-MarcosGP([Data.SqlClient.SqlConnection]$Cn,[int]$Id,[int]$Mapa){
+function Get-MarcosGP([Data.SqlClient.SqlConnection]$Cn,[int]$Id,[int]$Mapa,$DiaBase=$null){
  $cmd=$Cn.CreateCommand()
  try {
   $cmd.CommandTimeout=10
@@ -119,6 +126,7 @@ function Get-MarcosGP([Data.SqlClient.SqlConnection]$Cn,[int]$Id,[int]$Mapa){
    AND (SELECT COUNT_BIG(*) FROM dbo.MEMB_INFO x WHERE x.memb_guid=a.memb_guid)=1
    AND NOT EXISTS (SELECT 1 FROM dbo.MEMB_STAT WHERE ISNULL(ConnectStat,1)<>0)
    AND NOT EXISTS (SELECT 1 FROM dbo.RestoreOffline)
+   AND NOT EXISTS (SELECT 1 FROM dbo.PersonalShopRenewalList WHERE ISNULL([Status],1)<>0)
 ), personagens AS (
  SELECT c.AccountID,c.CharacterIndex,c.Name,c.cLevel,c.ResetCount,a.dia
  FROM conta a JOIN dbo.[Character] c ON c.AccountID=a.memb___id AND c.CtlCode=0
@@ -134,14 +142,25 @@ function Get-MarcosGP([Data.SqlClient.SqlConnection]$Cn,[int]$Id,[int]$Mapa){
  WHERE h.MonsterKillCount>=0 AND h.mMonth BETWEEN 1 AND 12 AND h.mDay BETWEEN 1 AND 31
    AND h.mYear BETWEEN 1 AND 9999 AND t.dia<=c.dia AND h.MapIndex>=0
  GROUP BY c.CharacterIndex
+), periodos AS (
+ SELECT t.dia,SUM(CONVERT(bigint,h.HuntingAccrueSecond)) segundos
+ FROM personagens c JOIN dbo.T_HuntingRecord h
+ ON h.CharacterIndex=c.CharacterIndex AND h.Name=c.Name AND h.AccountID=c.AccountID
+ CROSS APPLY (VALUES(TRY_CONVERT(date,CONVERT(varchar(20),
+   CONVERT(bigint,h.mYear)*10000+CONVERT(bigint,h.mMonth)*100+h.mDay),112))) t(dia)
+ WHERE t.dia>@base AND t.dia<=c.dia AND h.MapIndex>=0
+ AND h.mDay BETWEEN 1 AND 31 AND h.mMonth BETWEEN 1 AND 12 AND h.HuntingAccrueSecond>0 AND h.MonsterKillCount>0
+ GROUP BY t.dia
 )
 SELECT a.memb_guid,CONVERT(char(10),a.dia,23),
        MAX(CASE WHEN c.cLevel BETWEEN 1 AND 400 THEN c.cLevel END),
-       MAX(CASE WHEN c.ResetCount>=0 THEN c.ResetCount END),MAX(h.abates),MAX(h.arena)
+       MAX(CASE WHEN c.ResetCount>=0 THEN c.ResetCount END),MAX(h.abates),MAX(h.arena),
+       (SELECT COALESCE(SUM(CASE WHEN segundos BETWEEN 1 AND 86400 THEN segundos ELSE 0 END),0) FROM periodos)
 FROM conta a LEFT JOIN personagens c ON c.AccountID=a.memb___id
 LEFT JOIN caca h ON h.CharacterIndex=c.CharacterIndex
 GROUP BY a.memb_guid,a.dia
 '@
+  $cmd.Parameters.Add('@base',[Data.SqlDbType]::Date).Value=$(if($null -eq $DiaBase){[DBNull]::Value}else{$DiaBase})
   $cmd.Parameters.Add('@id',[Data.SqlDbType]::Int).Value=$Id
   $cmd.Parameters.Add('@mapa',[Data.SqlDbType]::Int).Value=$Mapa
   $r=$cmd.ExecuteReader()
@@ -149,6 +168,7 @@ GROUP BY a.memb_guid,a.dia
    if(!$r.Read() -or $r.GetInt32(0) -ne $Id){throw 'Membro indisponível, sessão ativa ou atividade offline.'}
    $m=[pscustomobject]@{
     Dia=$r.GetString(1)
+    SegundosPosteriores=$r.GetInt64(6)
     Nivel=$(if(!$r.IsDBNull(2)){$r.GetInt32(2)})
     Resets=$(if(!$r.IsDBNull(3)){$r.GetInt32(3)})
     Abates=$(if(!$r.IsDBNull(4)){$r.GetInt64(4)})
@@ -189,10 +209,19 @@ function Get-CandidatosGP([int]$Id,$Politica,[hashtable]$Marcos,[array]$Vinculos
    throw 'Vínculo duplicado, incompleto ou com data de consulta divergente.'
   }
   $vistos[$v.Convidado]=$true
-  $aviso="Faltam pessoa distinta, $($Politica.Limites.horasIndicacao) hora(s) sem AFK, progresso posterior ao vínculo e política aprovada."
+  $aviso='Faltam confirmação de pessoa distinta, atividade sem AFK e política de crédito aprovada.'
   $alvo=$Politica.Limites.resetsIndicacao
-  if($null -eq $convidado.Resets -or $convidado.Resets -lt $alvo){$aviso='Reset insuficiente ou ausente. '+$aviso}
-  New-CandidatoGP $Id 'indicacao' $v.Convidado $convidado.Resets $alvo $aviso 'unica' $v.VinculoUTC
+  $observado=$null;$segundos=$null
+  if($null -eq $v.ResetBase -or $null -eq $v.DiaBase){
+   $aviso='Sem marco inicial verificável. '+$aviso
+  }else{
+   $segundos=$convidado.SegundosPosteriores
+   if($null -ne $convidado.Resets -and $convidado.Resets -ge $v.ResetBase){$observado=$convidado.Resets-$v.ResetBase}
+   if($null -eq $segundos -or $segundos -lt (3600L*$Politica.Limites.horasIndicacao)){$aviso='Caça posterior insuficiente. '+$aviso}
+  }
+  if($null -eq $observado -or $observado -lt $alvo){$aviso='Reset insuficiente ou ausente. '+$aviso}
+  $linha=New-CandidatoGP $Id 'indicacao' $v.Convidado $observado $alvo $aviso 'unica' $v.VinculoUTC
+  $linha|Add-Member -NotePropertyName SegundosCacaAposDiaVinculo -NotePropertyValue $segundos -PassThru
  }
 }
 function New-ResumoGP([int]$Id,$Politica,[hashtable]$Marcos,[array]$Vinculos){
@@ -272,6 +301,16 @@ if($PSCmdlet.ParameterSetName -eq 'Isolado'){
  if($recibo.Apuracao.candidatos.Count -ne 5 -or $recibo.Apuracao.candidatos[3].Ciclo -ne $dia -or
   $recibo.Apuracao.candidatos[4].Motivo -notlike 'Reset insuficiente*' -or $lido.corpo -cne $corpo -or
   (New-ResumoGP $id $pol $marcos $pares|ConvertTo-Json -Depth 7 -Compress) -cne $corpo){throw 'Falha de apuração ou repetição.'}
+ if($null -ne $resumo.candidatos[4].Observado){throw 'Vínculo antigo sem marco foi contado.'}
+ $rows[1].ResetBase=3;$rows[1].DiaBase=$vinculo.Substring(0,10);$b.Resets=3
+ $b|Add-Member -NotePropertyName SegundosPosteriores -NotePropertyValue 1
+ $pares=@(Get-VinculosGP $rows)
+ $cand=(New-ResumoGP $id $pol $marcos $pares).candidatos[4]
+ if($cand.Observado -ne 0 -or $cand.Motivo -notlike '*Caça posterior insuficiente*'){throw 'Progresso anterior ou atividade insuficiente contou.'}
+ $b.Resets=3+$pol.Limites.resetsIndicacao;$b.SegundosPosteriores=3600*$pol.Limites.horasIndicacao
+ $cand=(New-ResumoGP $id $pol $marcos $pares).candidatos[4]
+ if($cand.Observado -ne $pol.Limites.resetsIndicacao -or $cand.Motivo -like '*insuficiente*' -or $cand.Estado -ne 'BLOQUEADO'){throw 'Sinais de atividade não são licença para creditar.'}
+ $b.Resets=0
  $b.Nivel=399;$b.Arena=$pol.Metas['arena'].alvo-1;$b.Abates=$pol.Metas['cem-abates'].alvo-1
  $vazio=New-ResumoGP 102 $pol $marcos $pares
  if($vazio.candidatos.Count -ne 0){throw 'Meta ainda incompleta.'}
@@ -310,7 +349,7 @@ try{
  $marcos=@{}
  $mapa=$pol.Metas['arena'].mapa
  $marcos[$Membro]=Get-MarcosGP $cn $Membro $mapa
- foreach($par in $pares){$marcos[$par.Convidado]=Get-MarcosGP $cn $par.Convidado $mapa}
+ foreach($par in $pares){$marcos[$par.Convidado]=Get-MarcosGP $cn $par.Convidado $mapa $par.DiaBase}
  $resumo=New-ResumoGP $Membro $pol $marcos $pares
  Assert-SemMu
  if($Salvar){Save-ResumoGP $resumo}else{[pscustomobject]$resumo}

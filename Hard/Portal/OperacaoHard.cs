@@ -31,10 +31,17 @@ internal static partial class Portal {
             if(atividade!=null && atividade.Count==1 && Convert.ToInt64(atividade[0]["moedasInvalidas"])>0)
                 avisos.Add("Há saldos de moeda negativos ou ausentes. Confira a loja antes de usar os totais.");
             var registros=OpRegistros(avisos);
+            var bancoZen=OpLer(@"SELECT CONVERT(char(10),CriadoUTC,23) dia,
+                COUNT_BIG(*) movimentos,SUM(CASE WHEN Sentido=1 THEN CONVERT(bigint,Quantidade) ELSE 0 END) depositos,
+                SUM(CASE WHEN Sentido=2 THEN CONVERT(bigint,Quantidade) ELSE 0 END) saques
+                FROM dbo.B9ZenRecibo WHERE CriadoUTC>=DATEADD(day,-29,CONVERT(date,SYSUTCDATETIME()))
+                AND CriadoUTC<=SYSUTCDATETIME() GROUP BY CONVERT(char(10),CriadoUTC,23) ORDER BY dia DESC",
+                "Sem acesso aos recibos do operador de Zen.",avisos);
+            var filaMundo=OpFila(inicio,avisos);
             OpUltimo=new {
                 teste=false,utc=inicio.ToString("o",CultureInfo.InvariantCulture),
                 servicos=servicos, patrimonio=patrimonio, atividade=atividade, castelo=castelo,
-                caca=caca, registros=registros, avisos=avisos
+                caca=caca, registros=registros, avisos=avisos,bancoZen,filaMundo
             };
             OpAte=DateTime.UtcNow.AddSeconds(15);
             return OpUltimo;
@@ -134,7 +141,7 @@ internal static partial class Portal {
             int quantidade=0;
             string desde=null;
             long? memoria=null;
-            int? jogadores=null,ataques=null,lojas=null,criaturas=null,limite=null;
+            int? jogadores=null,ataques=null,lojas=null,criaturas=null,limite=null,fila=null;
             bool parcial=false;
             try {
                 porta=Port(ini,campo);
@@ -146,6 +153,8 @@ internal static partial class Portal {
                         desde=p.StartTime.ToUniversalTime().ToString("o",CultureInfo.InvariantCulture);
                         memoria=p.WorkingSet64/1048576;
                         if(mundo){
+                            var q=Regex.Match(p.MainWindowTitle,@"QSize\s*:\s*(\d+)");
+                            if(q.Success)fila=Int32.Parse(q.Groups[1].Value);
                             Match m=Regex.Match(p.MainWindowTitle,@"PlayerCount\s*:\s*(\d+)/\d+\)\s*\(OffAttack:\s*(\d+)\s*-\s*OffStore:\s*(\d+)\)\s*\(MonsterCount\s*:\s*(\d+)/(\d+)\)");
                             if(m.Success){
                                 jogadores=Int32.Parse(m.Groups[1].Value);
@@ -169,11 +178,58 @@ internal static partial class Portal {
             lista.Add(new {nome=nome, mundo=mundo, instancias=parcial?(int?)null:quantidade,porta=porta,udp=portaUdp,
                 tcpAtivo=escuta,udpAtivo=datagrama,desde=unico?desde:null,memoria=unico?memoria:null,
                 jogadores=unico?jogadores:null,ataques=unico?ataques:null,lojas=unico?lojas:null,
-                criaturas=unico?criaturas:null,limite=unico?limite:null});
+                fila=unico?fila:null,criaturas=unico?criaturas:null,limite=unico?limite:null});
         }
         return lista;
     }
 
+    sealed class JanelaFila {
+        public JanelaFila(){}
+        public string inicio {get;set;}
+        public string fim {get;set;}
+        public string picoEm {get;set;}
+        public int amostras {get;set;}
+        public int cliente {get;set;}
+        public int comFila {get;set;}
+        public int pico {get;set;}
+        public double media {get;set;}
+    }
+    static object OpFila(DateTime agora,List<string> avisos){
+        var janelas=new List<JanelaFila>();
+        try{
+            var dir=new DirectoryInfo(Path.Combine(Root,"Monitoramento"));
+            if(!dir.Exists)return janelas;
+            if((dir.Attributes&FileAttributes.ReparsePoint)!=0)throw new InvalidDataException();
+            var leitor=new System.Web.Script.Serialization.JavaScriptSerializer{MaxJsonLength=2048};
+            foreach(var dia in new[]{agora.ToLocalTime().AddDays(-1),agora.ToLocalTime()}){
+                var f=new FileInfo(Path.Combine(dir.FullName,dia.ToString("yyyyMMdd",CultureInfo.InvariantCulture)+"-fila.jsonl"));
+                if(!f.Exists)continue;
+                if((f.Attributes&FileAttributes.ReparsePoint)!=0)throw new InvalidDataException();
+                using(var stream=new FileStream(f.FullName,FileMode.Open,FileAccess.Read,FileShare.ReadWrite)){
+                    long tamanho=stream.Length;
+                    if(tamanho>131072)stream.Seek(tamanho-131072,SeekOrigin.Begin);
+                    using(var sr=new StreamReader(stream)){
+                        if(tamanho>131072)sr.ReadLine();
+                        string linha;
+                        while((linha=sr.ReadLine())!=null){
+                            if(linha.Length>2048||!linha.EndsWith("}"))continue;
+                            var j=leitor.Deserialize<JanelaFila>(linha);
+                            DateTimeOffset fim,ini,pico;
+                            if(j==null||!DateTimeOffset.TryParseExact(j.fim,"o",CultureInfo.InvariantCulture,DateTimeStyles.None,out fim)||
+                               !DateTimeOffset.TryParseExact(j.inicio,"o",CultureInfo.InvariantCulture,DateTimeStyles.None,out ini)||
+                               !DateTimeOffset.TryParseExact(j.picoEm,"o",CultureInfo.InvariantCulture,DateTimeStyles.None,out pico)||
+                               ini>pico||pico>fim||fim.UtcDateTime>agora||fim.UtcDateTime<agora.AddMinutes(-15)||
+                               j.amostras<=0||j.cliente<0||j.comFila<0||j.comFila>j.amostras||j.cliente>j.amostras||
+                               j.pico<0||j.media<0||j.media>j.pico)continue;
+                            janelas.Add(j);
+                        }
+                    }
+                }
+            }
+        }catch(Exception){avisos.Add("Leitura parcial das amostras da fila.");}
+        janelas.Reverse();
+        return janelas.Take(60).ToArray();
+    }
     static bool? OpEscuta(IPEndPoint[] rede,int? porta){
         if(rede==null || !porta.HasValue)return null;
         return rede.Any(p=>p.Port==porta.Value && (p.Address.Equals(IPAddress.Loopback) || p.Address.Equals(IPAddress.Any)));

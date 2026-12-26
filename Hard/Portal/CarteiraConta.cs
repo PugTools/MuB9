@@ -48,6 +48,8 @@ internal static partial class Portal {
         public string Criado {get;set;}
         public int Origem {get;set;}
         public string Vinculo {get;set;}
+        public int? ResetBase {get;set;}
+        public string DiaBase {get;set;}
     }
     sealed class LimitesConvite {
         public LimitesConvite() {}
@@ -89,12 +91,39 @@ internal static partial class Portal {
           AND (SELECT COUNT(*) FROM dbo.MEMB_INFO WHERE memb___id=@u)=1",s.User);
         return rows.Count==1?Convert.ToInt32(rows[0]["id"]):0;
     }
+    // Apenas dias inteiros posteriores ao vínculo. Caça e presença física não são equivalentes.
+    static object MarcoConvite(string user,Convite me){
+        if(me==null||me.Origem<=0||!me.ResetBase.HasValue||me.ResetBase<0||String.IsNullOrEmpty(me.DiaBase))return null;
+        DateTime dia;
+        if(!DateTime.TryParseExact(me.DiaBase,"yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.None,out dia))return null;
+        using(var cn=Contas.Abrir())
+        using(var cmd=cn.CreateCommand()){
+            cmd.CommandTimeout=5;
+            cmd.CommandText=@";WITH periodos AS (
+                SELECT d.dia, SUM(CONVERT(bigint,h.HuntingAccrueSecond)) segundos
+                FROM dbo.T_HuntingRecord h JOIN dbo.[Character] c
+                  ON c.Name=h.Name AND c.AccountID=h.AccountID AND c.CharacterIndex=h.CharacterIndex
+                CROSS APPLY(VALUES(TRY_CONVERT(date,CONVERT(varchar(20),CONVERT(bigint,h.mYear)*10000+
+                    CONVERT(bigint,h.mMonth)*100+h.mDay),112)))d(dia)
+                WHERE c.AccountID=@u AND c.CtlCode=0 AND h.mDay BETWEEN 1 AND 31 AND h.mMonth BETWEEN 1 AND 12
+                  AND h.MapIndex>=0 AND h.HuntingAccrueSecond>0 AND h.MonsterKillCount>0
+                  AND d.dia>@base AND d.dia<=CONVERT(date,GETDATE())
+                GROUP BY d.dia
+              ) SELECT COALESCE(SUM(CASE WHEN segundos BETWEEN 1 AND 86400 THEN segundos ELSE 0 END),0)
+                FROM periodos";
+            cmd.Parameters.Add("@u",System.Data.SqlDbType.VarChar,10).Value=user;
+            cmd.Parameters.Add("@base",System.Data.SqlDbType.Date).Value=dia;
+            var segundos=Convert.ToInt64(cmd.ExecuteScalar());
+            return new {desde=me.DiaBase,resets=me.ResetBase,segundos};
+        }
+    }
     static object IndicacaoConta(Sessao s){
         if(TestMode)return new {indisponivel=true};
         int id=DonoConvite(s);
         if(id<=0)return new {indisponivel=true};
         var cfg=LimiteConvite();
-        var conta=LerCarteira(@"SELECT (SELECT ISNULL(MAX(ResetCount),0) FROM dbo.[Character] WHERE AccountID=@u) resets,
+        var conta=LerCarteira(@"SELECT (SELECT ISNULL(MAX(ResetCount),0) FROM dbo.[Character] WHERE AccountID=@u AND CtlCode=0) resets,
           (SELECT SUM(CONVERT(bigint,h.HuntingAccrueSecond)) FROM dbo.T_HuntingRecord h
            JOIN dbo.[Character] c ON c.CharacterIndex=h.CharacterIndex AND c.AccountID=h.AccountID
            WHERE c.AccountID=@u AND h.Name=c.Name AND h.HuntingAccrueSecond>0) segundos",s.User);
@@ -104,7 +133,7 @@ internal static partial class Portal {
             var me=rows.SingleOrDefault(r=>r.Dono==id);
             return new {codigo=me==null?null:me.Codigo,vinculo=me==null?null:me.Vinculo,
                 aceitos=rows.Count(r=>r.Origem==id),limite=cfg.indicacoesMaximas,horas=cfg.horasIndicacao,
-                resets=cfg.resetsIndicacao,conta=progresso};
+                resets=cfg.resetsIndicacao,conta=progresso,marco=MarcoConvite(s.User,me)};
         }
     }
     static void RegistrarConvite(Stream io,Sessao s,string[] v){
@@ -140,6 +169,11 @@ internal static partial class Portal {
                         AND b.memb___id<>a.memb___id AND (NULLIF(LTRIM(RTRIM(a.mail_addr)),'') IS NULL OR
                         b.mail_addr IS NULL OR LOWER(LTRIM(RTRIM(a.mail_addr)))<>LOWER(LTRIM(RTRIM(b.mail_addr))))",s.User,null,origem.Dono);
                     if(elegivel.Count!=1){Fail(io,409,"Esse vínculo não é permitido.");return;}
+                    var marco=Rows(@"SELECT CONVERT(char(10),GETDATE(),23) dia,
+                        ISNULL(MAX(ResetCount),0) resets FROM dbo.[Character] WHERE AccountID=@u AND CtlCode=0",s.User).Single();
+                    me.ResetBase=Convert.ToInt32(marco["resets"]);
+                    me.DiaBase=(string)marco["dia"];
+                    if(me.ResetBase<0){Fail(io,409,"O progresso salvo precisa de revisão.");return;}
                     me.Origem=origem.Dono;
                     me.Vinculo=DateTime.UtcNow.ToString("o");
                 }

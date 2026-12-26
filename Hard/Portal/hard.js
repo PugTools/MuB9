@@ -546,7 +546,7 @@ function contaVip(user) {
     ${v.al>0?line('Dias restantes, arredondados para cima',n(v.dias)):''}
     ${muted('Posição em '+horaVip(v.referencia)+' pelo relógio do SQL.')}
     ${link('vippix','Comprar ou renovar por Pix','btn')}
-    ${link('planos','Comparar benefícios')}
+    ${nav({pedidospix:'Minhas compras',planos:'Comparar benefícios'})}
     ${detail('Histórico de concessões locais',hist==null?muted('Não foi possível conferir o histórico.'):hist.length?
       table(['Data','Operação','Plano','Dias','Validade'],hist.map(x=>[horaVip(x.quando),x.acao,x.plano,n(x.dias),horaVip(x.validade)])):
       muted('Nenhuma concessão local registrada para esta conta.'))}`)}
@@ -666,7 +666,7 @@ function zenDetails(data) {
 }
 function admin(ctx,user,d,s,settings) {
   const tab=ctx.arg || 'resumo';
-  const tabs={'admin/resumo':'Visão geral','admin/vip':'Contas VIP','admin/economia':'Economia','admin/conteudo':'Conteúdo','admin/chamados':'Atendimento','admin/auditoria':'Histórico'};
+  const tabs={'admin/resumo':'Visão geral','admin/vip':'Contas VIP','admin/pix':'Pedidos Pix','admin/economia':'Economia','admin/conteudo':'Conteúdo','admin/chamados':'Atendimento','admin/auditoria':'Histórico'};
   const total=d.economia??{}, zen=zenOverview(d);
   let body;
   if(tab==='vip') {
@@ -679,8 +679,10 @@ function admin(ctx,user,d,s,settings) {
       return ['AL'+i,faixas[i]||'A conferir',n(t?.contas??0),i?n(t?.avisos??0):'—',n(r?.xp),n(r?.master),n(r?.armazens),r?n(r.farmLimite/60)+' h':'—'];
     }))}
     ${muted('O SQL informa a categoria vigente. Contas com prazo encerrado entram em Free. Registros vencidos ainda com uma faixa paga no banco: '+n(resumo.reduce((a,r)=>a+r.expirados,0))+'.')}
-    ${note('A concessão por operador exige o utilitário local com o servidor desligado. Não há cobrança, alteração de conta pelo navegador ou crédito automático.')}
+    ${note('Abra Gerenciar VIP.cmd no servidor para conceder dias. Só a conta escolhida precisa sair do jogo e encerrar loja e ataque offline. Consulte Pedidos Pix antes de atender uma dúvida de pagamento.')}
     ${nav({planos:'Comparar planos',taxas:'Ver ambos os mundos'})}`;
+  } else if(tab==='pix') {
+    body=listaPix(ctx,d.pix,true);
   } else if(tab==='economia') {
     body=zenDetails(zen);
   } else if(tab==='conteudo') {
@@ -724,6 +726,7 @@ async function privatePage(ctx) {
   ctx.session='Meu painel';
   if(ctx.route==='suporte') return support(user);
   if(ctx.route==='vippix')return lojaVip(ctx,user);
+  if(ctx.route==='pedidospix')return page('Histórico de pedidos',html`${playerNav(user,'vippix')}${listaPix(ctx,await get('pedidospix'),false)}`);
   if(ctx.route==='senha') return senhaConta(ctx,user);
   if(ctx.route==='resetconta') return resetConta(ctx,user);
   if(ctx.route==='metasconta') return metasConta(ctx,user);
@@ -739,6 +742,7 @@ async function privatePage(ctx) {
     if(!user.admin) return page('Acesso restrito',html`${playerNav(user,'painel')}${note('Saia da conta e entre novamente com sua autorização temporária.')}`);
     if(ctx.route==='operacao') return operacaoHard(ctx,user);
     const [data,status,settings]=await Promise.all([get('admin'),optional('status'),optional('taxas')]);
+    if(ctx.arg==='pix')data.pix=await get('gestaopix');
     return admin(ctx,user,data,status,settings);
   }
   const [classes,settings,config]=await Promise.all([optional('classes'),optional('taxas'),optional('regras')]);
@@ -1439,7 +1443,7 @@ function rules() {
     ${detail('Como relatar um erro?',html`<p>Entre no ${link('suporte','suporte')} e informe horário, personagem, mapa e mensagem exibida. Mantenha seus dados de acesso em sigilo.</p>`)}`)}`);
 }
 /* MODULOS_DO_PORTAL */
-const routes={inicio:home,mercado,vippix:privatePage,senha:privatePage,resetconta:privatePage,metasconta:privatePage,medalhas:privatePage,extratozen:privatePage,joiasconta:privatePage,ranking,eventos:events,campanhas,atividades,itens,downloads,noticias:publications,guia:publications,classes:classesPage,
+const routes={inicio:home,mercado,vippix:privatePage,pedidospix:privatePage,senha:privatePage,resetconta:privatePage,metasconta:privatePage,medalhas:privatePage,extratozen:privatePage,joiasconta:privatePage,ranking,eventos:events,campanhas,atividades,itens,downloads,noticias:publications,guia:publications,classes:classesPage,
   comandos:commands,missoes:quests,atlas,monstros:atlas,taxas:rates,planos:plans,reset,calculadoras:calculators,chaos,regras:rules,
   painel:privatePage,suporte:privatePage,admin:privatePage,carteira:privatePage,indicacoes:privatePage,
   progresso:privatePage,operacao:privatePage,seguranca:privatePage,planejar:privatePage};

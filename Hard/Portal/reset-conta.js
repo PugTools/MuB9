@@ -79,6 +79,24 @@ async function resetConta(ctx,user) {
       return;
     }
     const q=projecao;
+    const pendencias=[];
+    if(q.levels)pendencias.push('Faltam '+n(q.levels)+' níveis.');
+    if(q.missing)pendencias.push('Faltam '+n(q.missing)+' Zen na mochila.');
+    if(dados.sessao!==0)pendencias.push('Confira se o personagem saiu do jogo.');
+    if(c.registroOffline)pendencias.push('Há restauração de atividade offline.');
+    if(c.registroLoja==null||c.registroLoja&&c.estadoLoja!==0)pendencias.push('Verifique o estado da loja pessoal.');
+    if(!c.registroMaster||!c.registroAvancado)pendencias.push('Falta confirmar uma ou mais árvores de habilidades.');
+    if(!classe||!c.inventario)pendencias.push('Classe ou inventário sem leitura completa.');
+    const preparo=card('O que falta para o reset',html`
+      ${pendencias.length?html`<ul>${pendencias.map(x=>html`<li>${x}</li>`)}</ul>`:muted('A prévia não encontrou impedimentos nos campos consultados.')}
+      ${muted('O reset continua em homologação. A compatibilidade dos itens equipados, das habilidades e dos pontos permanentes ainda depende do jogo.')}`);
+    const custos=r.faixas.filter(f=>f.ate===null||f.ate>=q.next).map(f=>{
+      const ini=Math.max(q.next,f.de), fim=f.ate;
+      return [fim===null?n(ini)+'+':n(ini)+' a '+n(fim),n(f.zen),fim===null?'Faixa aberta':n(BigInt(fim-ini+1)*BigInt(f.zen))];
+    });
+    const previsao=detail('Planejar os próximos gastos em Zen',html`
+      ${muted('A conta começa no próximo reset. O valor do intervalo não desconta o que você já tem na mochila.')}
+      ${table(['Resets restantes','Zen por reset','Zen no intervalo'],custos)}`);
     const meta=card('Reset '+n(q.next),html`
       ${line('Nível estimado',n(q.level)+' de '+n(r.nivel))}
       <progress aria-label="Nível estimado" max="${r.nivel}" value="${q.level}"></progress>
@@ -106,7 +124,7 @@ async function resetConta(ctx,user) {
           ${muted('Cada atributo vai até '+n(limite)+'. Comando vale apenas para a família Dark Lord. Nenhum peso é enviado ao servidor.')}`);
       }
     }
-    show(area,html`${grid([ficha,meta])}${simulador}${conferencias(c)}`);
+    show(area,html`${grid([ficha,meta])}${preparo}${previsao}${simulador}${conferencias(c)}`);
     if(ativos)pesos(c,classe,ativos,q.points);
   }
   ctx.mount=()=>{

@@ -57,6 +57,28 @@ async function ver(route,arg='',esperado){
   resultados.vippix.pedido.qr='arquivo-invalido';
   const semImagem=await ver('vippix','',/Pix Copia e Cola/);
   assert.doesNotMatch(semImagem.html,/base64,/);
+ const rel={ativo:false,teste:true,limite:50,pedidos:[],data:new Date().toISOString(),entregues:0,valorEntregue:0,pendentes:0,revisoes:0};
+ resultados.pedidospix=rel;
+ await ver('pedidospix','',/Ainda não há pedidos/);
+ rel.pedidos=[{criado:rel.data,estado:'entregue',plano:'Ouro',dias:30,referencia:'<amostra>',centavos:5990}];
+ rel.entregues=1;rel.valorEntregue=5990;
+ const tela=await ver('pedidospix','',/Buscar pedido/);
+ for(const sel of ['#query','#pixEstado'])document.querySelector(sel).value='';
+ tela.ctx.mount();
+ assert.match(document.querySelector('#results').innerHTML,/&lt;amostra&gt;/);
+ await ver('admin','pix',/Acesso restrito/);
+ resultados.painel.admin=true;
+ resultados.admin={};resultados.gestaopix=rel;resultados.status={};
+ await ver('admin','pix',/Pedidos de todas as contas/);
+ resultados.operacao={utc:rel.data,servicos:[],avisos:[],registros:[{dia:'2026-12-25',mundo:'A',area:'TRADE',linhas:0}],bancoZen:[],filaMundo:[]};
+ await ver('operacao','',/Sem amostras recentes/);
+ resultados.operacao.filaMundo=[{fim:rel.data,pico:2,picoEm:rel.data,media:0.5,amostras:15,comFila:2,cliente:1}];
+ await ver('operacao','',/Horário do pico/);
+ resultados.painel.admin=false;
+ resultados.indicacoes={aceitos:0,limite:2,horas:2,resets:1,vinculo:rel.data,conta:{resets:4,segundos:0}};
+ await ver('indicacoes','',/sem marco inicial/);
+ resultados.indicacoes.marco={desde:'2026-12-23',resets:3,segundos:7260};
+ await ver('indicacoes','',/121 min/);
  const planos=(await ver('planos','',/Diamante/)).html;
  assert.match(planos,/Ouro/);assert.match(planos,/AL2/);assert.doesNotMatch(planos,/Bronze|Prata|Platina/);
  assert.equal((planos.match(/data-vip="/g)||[]).length,3);
@@ -122,6 +144,8 @@ async function ver(route,arg='',esperado){
    assert.match(painel,/resetPeso_forca/);
    assert.equal(painel.includes('resetPeso_comando'),classes[i].id===4);
    assert.doesNotMatch(painel,/undefined|NaN|<amostra>/);
+   assert.match(painel,/Planejar os próximos gastos/);
+   assert.match(painel,/O que falta para o reset/);
  }
  for(const faixa of regras.reset.faixas){
     for(const limite of new Set([faixa.de,faixa.ate??faixa.de+1])){

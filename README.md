@@ -2,10 +2,13 @@
 
 Código de operação do projeto MU B9 Hard para Windows, SQL Server e MUDevs FREE. A distribuição do emulador, o cliente, os instaladores, o inventário do computador, as credenciais e os bancos de dados ficam fora deste repositório.
 
+Veja a [entrega de 26/12](docs/ENTREGA_26.md) para localizar os pedidos Pix, acompanhar a fila do GameServer e consultar os limites de cada recurso.
+
 ## Gestão local
 
 - **Gerenciar VIP.cmd** abre o painel WPF. Busque uma conta, escolha Ouro ou Diamante, confira a duração e revise a concessão. Apenas a conta beneficiada precisa estar desconectada e sem atividade offline. O painel não exige desligar os servidores.
 - **Portal MU.cmd** abre o portal de jogadores no endereço local. Na conta, a página **VIP por Pix** oferece planos de 30 dias. O pagamento real vem desligado e depende das credenciais do operador e da homologação. O portal não é um serviço de produção exposto na internet.
+- **Monitorar MU.cmd** registra a fila durante o combate, sem iniciar backups ou atualizar catálogos. Veja as amostras recentes em **Operação** e encerre o monitor com Ctrl+C.
 - **Jogar MU.cmd** usa os executáveis locais previamente verificados. **Desligar MU.cmd** solicita o fechamento pelos controles do Windows após conferir os mundos.
 - A Arena usa 337 grupos com 2.690 monstros de treino e 10 chefes. Os parâmetros e a verificação de terreno ficam em `Scripts/Ajustar-Arena.ps1`.
 

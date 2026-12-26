@@ -50,7 +50,7 @@ try{
  $mural=Testar-Resposta '/api/mercado'|ConvertFrom-Json
  if(!$mural.historicoIsolado -or @($mural.historico).Count){throw 'Historico do mercado'}
  if(!$mural.indisponivel){throw 'Mercado ligado no laboratório'}
- foreach($privada in 'resetconta','senha','ofertas','metasconta','joiasconta','medalhas','extratozen','vippix'){
+ foreach($privada in 'resetconta','senha','ofertas','metasconta','joiasconta','medalhas','extratozen','vippix','pedidospix','gestaopix'){
   [void](Testar-Resposta ('/api/'+$privada) 401)
  }
  foreach($privada in 'senha','oferta'){
@@ -87,6 +87,8 @@ try{
  if($painel.vip.nome -ne 'Free' -or $painel.vip.aviso -or $painel.vip.validade -or $painel.conta.PSObject.Properties.Name -contains 'codigo' -or $painel.historicoVip.Count){throw 'Dados da conta Free'}
  if($painel.login -ne $usuario -or $painel.admin){throw 'Conta da sessao'}
  [void](Testar-Resposta '/api/admin' 403)
+ [void](Testar-Resposta '/api/gestaopix' 403)
+ if(@((Testar-Resposta '/api/pedidospix'|ConvertFrom-Json).pedidos).Count){throw 'Histórico inicial não está vazio'}
  $pix=Testar-Resposta '/api/vippix'|ConvertFrom-Json
  if(!$pix.teste -or !$pix.ativo -or $pix.dias -ne 30 -or $pix.pedido -or $pix.chave -ne 'inicio'){throw 'Simulador Pix indisponível'}
  $gerar=@('criar','Ouro','simulacao@example.invalid','SIMULACAO','5990','inicio') -join [char]10
@@ -104,6 +106,9 @@ try{
  $p=Testar-Resposta '/api/vippix' 200 'consultar'|ConvertFrom-Json
  if($p.pedido.estado -ne 'entregue' -or $p.pedido.plano -ne 'Diamante'){throw 'Upgrade inválido'}
  [void](Testar-Resposta '/api/vippix' 409 ($gerar.Replace('inicio',$p.chave)))
+ $jsonPix=Testar-Resposta '/api/pedidospix'
+ $hp=$jsonPix|ConvertFrom-Json
+ if($hp.entregues -ne 2 -or $hp.valorEntregue -ne 20980 -or $hp.pedidos.Count -ne 2 -or $hp.erros -or !$hp.teste -or $jsonPix -match 'simulacao@|"(token|copia|cpf|qr|usuario|pagamento|recebedor|titular)"'){throw 'Extrato Pix incorreto ou com dado privado'}
  $troca=Testar-Resposta '/api/senha'|ConvertFrom-Json
  $reset=Testar-Resposta '/api/resetconta'|ConvertFrom-Json
  $metas=Testar-Resposta '/api/metasconta'|ConvertFrom-Json
@@ -138,6 +143,8 @@ try{
  [IO.File]::WriteAllBytes($file,$token)
  [void](Testar-Resposta '/api/entrar' 200 ($login+$code))
  [void](Testar-Resposta '/api/admin')
+ $gestao=Testar-Resposta '/api/gestaopix'|ConvertFrom-Json
+ if($gestao.entregues -ne 2 -or $gestao.valorEntregue -ne 20980 -or $gestao.pendentes -ne 0 -or $gestao.pedidos.Count -ne 2){throw 'Totais da gestão Pix'}
  [void](Testar-Resposta '/api/publicar' 200 $post)
  [void](Testar-Resposta '/api/resposta' 200 "$($item.Id)`nEncerrado`nTeste confirmado.")
  $admin=Testar-Resposta '/api/admin' | ConvertFrom-Json
@@ -161,6 +168,15 @@ try{
  [void](Testar-Resposta '/api/sair' 200 'sair')
  [void](Testar-Resposta '/api/entrar' 403 ($login+$code))
  [void](Testar-Resposta '/api/admin' 401)
+ $outra='u'+[guid]::NewGuid().ToString('N').Substring(0,8)
+ $outraSenha=[guid]::NewGuid().ToString('N').Substring(0,10)
+ Start-Sleep -Milliseconds 2100
+ [void](Testar-Resposta '/cadastro' 200 (@($outra,$outraSenha,$outraSenha,$(Get-Random -Minimum 1000000 -Maximum 9999999)) -join [char]10))
+ [void](Testar-Resposta '/api/entrar' 200 (@($outra,$outraSenha,'') -join [char]10))
+ $alheio=Testar-Resposta '/api/pedidospix'|ConvertFrom-Json
+ if($alheio.pedidos.Count -ne 0 -or $alheio.valorEntregue -ne 0 -or $alheio.entregues -ne 0){throw 'Falha de isolamento do histórico Pix'}
+ [void](Testar-Resposta '/api/gestaopix' 403)
+ [void](Testar-Resposta '/api/sair' 200 'sair')
  "$script:total respostas HTTP validadas. Contas apenas em memoria. Ranking e totais por SELECT."
 } finally {
  $head.Origin=$origin
