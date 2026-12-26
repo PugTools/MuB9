@@ -104,6 +104,15 @@ async function ver(route,arg='',esperado){
  assert.match(planos,/Ouro/);assert.match(planos,/AL2/);assert.doesNotMatch(planos,/Bronze|Prata|Platina/);
  assert.equal((planos.match(/data-vip="/g)||[]).length,3);
  const reset=(await ver('reset','',/#resetconta/)).html;
+ assert.match(reset,/#central\/reset/);
+ assert.equal(classes.length,15);
+ for(const classe of classes){
+    const tela=(await ver('classes',String(classe.id),/Missões e níveis/)).html;
+    const pula=[3,4,6,7].includes(classe.id);
+    assert.deepEqual(classe.evolucoes.map(e=>e.conclusao),pula?[6,9,12]:[1,6,9,12]);
+    assert.equal(tela.includes('#0 (Nv. 150)'),!pula);
+    for(const id of [4,5,6,7,8,9,10,11,12])assert.ok(tela.includes('#'+id+' (Nv. '));
+ }
  assert.doesNotMatch(reset,/id="referencia"/);
  await ver('taxas','',/GP por ciclo/);
  await ver('mercado','',/Meus anúncios/);

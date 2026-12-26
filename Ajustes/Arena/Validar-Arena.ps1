@@ -9,7 +9,7 @@ $original='8F5E4F3E46D4C628FC99D0242F56F1E2D9F9B0883FD5A5F7FE14F6BA6A75E90B'
 $hash=(Get-FileHash -LiteralPath $file).Hash
 # O perfil ajustado mantém os 337 retângulos e altera a população e os reforços.
 # Nunca voltar ao perfil antigo com -Aplicar quando o mapa novo já está em uso.
-if($hash -eq 'E07581F1ED5977FB2FF0E37D4FDE1BF4F82F70A55E89814112F38F559EDDEC6E'){
+if($hash -eq 'E052F30ADBA8E43B3DD2529D2BE4EC68D7C70A79132B10B86073F050D45B3211'){
     $relatorio=& "$root\Scripts\Ajustar-Arena.ps1" -ConferirAtual
     "Arena verificada. Grupos $($relatorio.Grupos), monstros $($relatorio.Total), classes de treino $($relatorio.ClassesTreino), casas acessiveis cobertas $($relatorio.CasasLivresCobertas)"
     return

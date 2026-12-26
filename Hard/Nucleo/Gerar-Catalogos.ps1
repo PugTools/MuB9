@@ -36,6 +36,11 @@ $cmdCS=Read-MuSettings $gsCS 'Command'
 $custom=Read-MuSettings $gs 'Custom'
 $customCS=Read-MuSettings $gsCS 'Custom'
 $quest=Read-MuXml 'Quest\Quest.xml'
+$premios=Read-MuXml 'Quest\QuestReward.xml'
+$instancias=Read-MuXml 'Quest\QuestInstanceManager.xml'
+foreach($indice in 7..12){
+    if($instancias.SelectNodes("//Quest[@Index='$indice']").Count -ne 1){throw "Instância de missão ausente ou repetida $indice"}
+}
 $ability=Read-MuXml 'Skill\AbilityEnhancementCore\AbilityLevelUP.xml'
 $master=Read-MuXml 'Skill\MasterSkillTree.xml'
 $enhance=Read-MuXml 'Skill\EnhanceSkillTree\EnhanceSkillTree.xml'
@@ -101,10 +106,25 @@ $classes=foreach($line in [IO.File]::ReadAllLines("$data\Character\DefaultClassI
         $prereq=[int]$quest.SelectSingleNode("//QuestData[@Index='$qid']").GetAttribute($code)
         if([bool]$prereq -ne [bool]$names[$i]){ throw "Evolução divergente $code $i" }
         if($prereq -eq 0){continue}
-        [ordered]@{nome=$names[$i];nivel=$milestones[$i-1];id=$i+1;quest=$qid;requisito=$prereq}
+        # A missão inicial e a que concede a mudança de classe podem ser diferentes.
+        $inicio=@(0,4,7,10)[$i-1]
+        $fim=@(1,6,9,12)[$i-1]
+        $tipo=@(2,16,32,64)[$i-1]
+        $sequencia=foreach($j in $inicio..$fim){
+            $passo=$quest.SelectNodes("//QuestData[@Index='$j' and @$code='$prereq']")
+            if($passo.Count -ne 1){throw "Pré-requisito incompatível na classe $code, missão $j"}
+            [ordered]@{id=$j;nivel=[int]$passo[0].RequireMinLevel;npc=[int]$passo[0].MonsterClass}
+        }
+        $grant=$premios.SelectNodes("//Reward[@Type='$tipo' and @RequireIndex='$fim' and @RequireState='1' and @$code='$prereq']")
+        if($grant.Count -ne 1 -or $sequencia[-1].nivel -ne $milestones[$i-1]){throw "Revisar evolução $i da classe $code"}
+        [ordered]@{nome=$names[$i];nivel=$milestones[$i-1];id=$i+1;quest=$qid;requisito=$prereq;etapas=@($sequencia);conclusao=$fim}
     }
     $eligible=$skills.SelectNodes("//Skill[@$code > 0 and @Name != '']")
     $gear=$items.SelectNodes("//Section[@Index <= 11]/Item[@$code > 0 and @Name != '']")
+    if(!$gear.Count -or !$tree.SelectNodes('./Skill').Count -or !$tree2.SelectNodes('./Skill').Count -or $stages[-1].id -ne 5){throw "Dados incompletos de $code"}
+    foreach($etapa in @(1)+@($stages.id)){
+        if(!$skills.SelectSingleNode("//Skill[@$code='$etapa' and @Name != '']")){throw "Habilidade ausente para $code, etapa $etapa"}
+    }
     $examples=@($eligible | Where-Object {[int]$_.GetAttribute($code) -eq 1} | Select-Object -First 10 | ForEach-Object {$_.GetAttribute('Name')})
     $gearExamples=foreach($sec in 0..12){
         $ex=$items.SelectSingleNode("//Section[@Index='$sec']/Item[@$code > 0 and @Name != '']")
@@ -122,7 +142,7 @@ $classes=foreach($line in [IO.File]::ReadAllLines("$data\Character\DefaultClassI
         status='Configurada nos arquivos. Evoluções e combate aguardam teste no jogo.'
     }
 }
-if($classes.Count -ne 15 -or ($classes.id|Sort-Object -Unique).Count -ne 15){throw 'Classes ausentes ou repetidas'}
+if($classes.Count -ne 15 -or ($classes.id|Sort-Object -Unique).Count -ne 15 -or @($classes.evolucoes).Count -ne 56){throw 'Classes ausentes ou repetidas'}
 $raw=[IO.File]::ReadAllText("$data\Lang\English.xml")
 $commands=[xml][regex]::Match($raw,'(?s)<Command>.*?</Command>').Value
 $namesByCmd=@{}
@@ -169,10 +189,10 @@ $consultasB9=@{
     '/joias'='Conta sete tipos de joias avulsas na mochila. Exclui pacotes e baús.'
     '/banco'='Mostra o Zen e o Ruud do personagem e o Zen do baú carregado e desbloqueado.'
     '/bau'='Consulta o saldo do baú como /banco. Para abrir ou trocar de baú, use o acesso do jogo.'
-    '/mercado'='Orienta sobre o mural de preços, os anúncios e a negociação pela loja pessoal.'
+    '/mercado'='Indica as lojas pessoais e o Marketplace de joias na Central Hard.'
     '/recompensa'='Conta abates na Arena nesta sessão e indica o Gremory Case. A contagem zera ao sair ou trocar de mundo e não concede prêmios.'
     '/autostat'='Simula a divisão dos pontos livres por cinco pesos e o custo total dos comandos. Nenhum ponto é gasto.'
-    '/autoreset'='Reset automático indisponível. Mostra onde consultar o próximo reset e como simular os pesos.'
+    '/autoreset'='Explica como agendar o reset automático na Central Hard do portal.'
     '/participar'='Orienta sobre o acesso a eventos e consulta a agenda. A inscrição é feita no jogo.'
 }
 foreach($entrada in $consultasB9.Keys |Sort-Object){
@@ -192,7 +212,7 @@ $catalog=foreach($d in $definitions){
             if($name -eq '/eventos'){$syntax='/eventos [bc|ds|cc|it]';$argument='bc'}
             if($name -eq '/boss'){$syntax='/boss [red|golden|wizard|medusa]';$argument='medusa'}
             if($name -eq '/autostat'){$syntax='/autostat <F> <A> <V> <E> <C>';$argument='2 3 1 4 0';$cost="Prévia grátis. $fixed Zen por atributo usado + $fee Zen por ponto";$desc='Distribui todos os pontos livres conforme os cinco pesos após confirmação.';$restriction='Use /autostat confirmar em até 30 s após a prévia. Pesos de 0 a 65.000. Só Dark Lord usa o último peso.'}
-            if($name -eq '/autoreset'){$enabled=$false;$restriction='Somente aviso no chat. Nenhum reset é agendado.'}
+            if($name -eq '/autoreset'){$restriction='O chat apenas orienta. Confirme o custo em Central Hard > Reset. Exige validação e dois minutos desconectado, sem loja ou ataque offline.'}
             if($name -eq '/joias' -and [IO.File]::ReadAllText("$data\Scripts\LuaScript\B9Consultas.lua").Contains('local function publicarJoias(')){
                 $syntax='/joias [painel|espaco]';$argument='painel'
                 $desc+=' Com espaco, mostra as casas livres. Com painel, mostra a última leitura por dez minutos na área privada Joias.'
@@ -206,7 +226,7 @@ $catalog=foreach($d in $definitions){
             if($name -eq '/resetinfo'){$restriction='Simulação de custo do perfil Hard. Não executa o reset.'}
             if($dicasChat){
                 if($name -eq '/pontos'){$syntax='/pontos [quantidade]';$argument='1000';$desc='Consulta os pontos livres ou estima o custo de distribuir em um atributo sem gastar Zen.'}
-                if($name -eq '/treino'){$syntax='/treino [auto|destino|iniciar|medir|cancelar] [grupo]';$argument='auto';$desc='Sugere um grupo pelo nível do monstro e preço da viagem. Use /treino Arena 2 para outro grupo. Use /treino iniciar e /treino medir para acompanhar saldo líquido por hora e XP no mesmo nível.'}
+                if($name -eq '/treino'){$syntax='/treino [auto|destino|iniciar|medir|cancelar] [grupo]';$argument='auto';$desc='Sugere um grupo pelo nível do monstro e preço da viagem. Use /treino Arena 2 para outro grupo. Use /treino iniciar e /treino medir para acompanhar saldo líquido por hora, XP no mesmo nível e habilidades observadas na Arena.'}
                 if($name -eq '/eventos'){$desc+=' Use /eventos off para pausar os lembretes B9 nesta sessão e /eventos on para recebê-los.';$syntax='/eventos [bc|ds|cc|it|on|off]'}
                 if($name -eq '/ajuda'){$syntax='/ajuda [tema]';$argument='temas';$desc='Abre as dicas de pontos, banco, mercado, joias, recompensa, participar, reset e treino.'}
                 if($name -in '/eventos','/boss'){$syntax=$syntax.Replace(']','|agora]');$desc+=' Use agora para consultar a próxima ocorrência prevista de cada tipo.'}
@@ -232,7 +252,7 @@ $catalog=foreach($d in $definitions){
         '/reset' {
             $prefix='CommandReset'
             $requirement=if($cmd.CommandResetSwitch -eq 1 -and $cmdCS.CommandResetSwitch -eq 1){"Nível configurado $($cmd.CommandResetLevel_AL0)"}else{'Reset nativo desligado'}
-            $restriction="A meta Hard de nível total $($hard.reset.nivel) permanece no simulador. Use /resetinfo."
+            $restriction="A meta Hard de nível total $($hard.reset.nivel) vale para o agendamento na Central Hard. Use /resetinfo no jogo."
         }
         '/pkclear' {
             $prefix='';$source+=' · LuaScript/B9Consultas.lua';$syntax='/pkclear [confirmar]'
@@ -259,7 +279,7 @@ $catalog=foreach($d in $definitions){
         if($cmd.ContainsKey($prefix+'Money_AL0')){$cost="$($cmd[$prefix+'Money_AL0']) Zen"}
         $source+=' · Command.dat'
     }
-    [ordered]@{comando=$name;categoria=$category;sintaxe=$syntax;descricao=$desc;exemplo=("$name $argument").Trim();custo=$cost;requisitos=$requirement;restricoes=$restriction;vip=$tier;cooldown=$cooldown;status=$(if($name -eq '/autoreset'){'Indisponível'}elseif($enabled){'Configurado · teste em jogo pendente'}else{'Ativação não comprovada'});fonte=$source;ativo=[bool]$enabled}
+    [ordered]@{comando=$name;categoria=$category;sintaxe=$syntax;descricao=$desc;exemplo=("$name $argument").Trim();custo=$cost;requisitos=$requirement;restricoes=$restriction;vip=$tier;cooldown=$cooldown;status=$(if($name -eq '/autoreset'){'Orientação no chat e agendamento no portal'}elseif($enabled){'Configurado · teste em jogo pendente'}else{'Ativação não comprovada'});fonte=$source;ativo=[bool]$enabled}
 }
 $questXml=Read-MuXml 'MuQuest\MUQuest.xml'
 $missoes=foreach($q in $questXml.SelectNodes('/MuQuest/QuestInfo')){

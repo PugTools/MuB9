@@ -183,7 +183,7 @@ end
 function murequire(n) return mods[n]() end
 $main
 io=nil
-local function check(b) assert(b,'falha na assercao '..(count+1)) count=count+1 end
+local function check(b) if not b then error('falha na assercao '..(count+1),2) end count=count+1 end
 BridgeFunction_OnCharacterEntry(4)
 check(#notices==3)
 check(#logs==(ativoRodadas and 3 or 2))
@@ -313,7 +313,9 @@ p.Strength=18
 for _,a in ipairs({'0 0 0 0 0','1 2 3 4','-1 2 3 4 0','2 3 1 4 0 extra','65001 0 0 0 0'}) do
  verify(98,'Use /autostat',a)
 end
-verify(99,'indisponivel','2 3 1 4 0')
+verify(99,'Central Hard > Reset','2 3 1 4 0')
+verify(12,'Central Hard > Reset','  AuTo ')
+check(notices[2]:find('2 min desconectado',1,true))
 check(p.LevelUpPoint==42 and p.Money==5000000)
 verify(97,'/participar bc')
 verify(97,'Blood Castle','bc')
@@ -354,7 +356,7 @@ verify(74,'5000000 Zen')
 verify(75,'reset 11 no nivel 1700 por 5000000 Zen')
 check(notices[2]=='Faltam 0 niveis e 0 Zen da mochila.')
 check(notices[3]:find(''..(11*$($policy.reset.pontos))..' ($($policy.reset.pontos) por reset)',1,true))
-check(notices[4]:find('Reset gratuito desligado',1,true))
+check(notices[4]:find('Central Hard > Reset',1,true))
 p.Reset=150
 verify(75,'500000000 Zen')
 check(notices[2]:find('495000000 Zen',1,true))
@@ -453,10 +455,21 @@ function InventoryCheckSpaceByItem(i,id) return id==GET_ITEM(14,13) end
 verify(92,'2 casas livres','espaco')
 check(notices[1]:find('Bless: sim',1,true))
 p.Experience,p.MasterExperience=1250,3200
+p.Map=6
 verify(91,'iniciada','iniciar')
+check(BridgeFunction_OnValidateSkillUse(4,7,2)==true)
+check(BridgeFunction_OnValidateSkillUse(4,15,2)==true)
+check(BridgeFunction_OnValidateSkillUse(4,nil,2)==true)
+check(BridgeFunction_OnValidateSkillUse(27,25,2)==true)
 p.Money,p.Experience,p.MasterExperience=p.Money-7,1280,3210
 verify(91,'Zen liquido -7','medir')
 check(notices[2]:find('XP normal +30 | XP Master +10',1,true))
+check(notices[4]:find('Habilidades observadas: 2 | Ultimo ID: 15',1,true))
+BridgeFunction_OnCharacterClose(4)
+BridgeFunction_OnCharacterEntry(4)
+verify(91,'iniciada','medir')
+verify(91,'Zen liquido','medir')
+check(notices[4]:find('Sem registro',1,true))
 p.Map=4
 verify(91,'mudou','medir')
 p.Map=6
@@ -554,8 +567,30 @@ if ativoRodadas then
  t.min=t.min+$($desafios.duracaoMin)
  verify(97,'nesse horario','desafio')
 end
+-- Simula entrada e reconexão com o mesmo índice de jogador em cada família.
+-- Nenhuma confirmação anterior pode sobreviver à saída da sessão.
+for familia=0,14 do
+ BridgeFunction_OnCharacterClose(4)
+ p.Class,p.AccountIndex,p.CharacterIndex=familia,9000+familia,9100+familia
+ p.Money,p.Reset,p.Level,p.MasterLevel,p.LevelUpPoint=2000000,0,400,1300,500
+ p.Map,p.AccountLevel=6,0
+ BridgeFunction_OnCharacterEntry(4)
+ verify(75,'reset 1 no nivel 1700 por 1000000 Zen')
+ verify(99,'Central Hard > Reset')
+ verify(12,'desligado')
+ check(notices[#notices]:find('Master: sim | Enhance: sim',1,true))
+ verify(91,'iniciada','iniciar')
+ check(BridgeFunction_OnValidateSkillUse(4,15,2)==true)
+ verify(98,'Simulacao',familia==4 and '1 1 1 1 1' or '1 1 1 1 0')
+ BridgeFunction_OnCharacterClose(4)
+ BridgeFunction_OnCharacterEntry(4)
+ verify(98,'Sem previsao','confirmar')
+ verify(91,'iniciada','medir')
+ verify(96,'0 abates')
+ check(p.Money==2000000 and p.LevelUpPoint==500 and p.Reset==0)
+end
 return tostring(count)
 "@
 $total=[int][MuB9.TesteLua]::Testar($lua)
-if($total -lt 140){throw "Verificacoes insuficientes"}
+if($total -lt 800){throw "Verificacoes insuficientes"}
 "$total testes em Lua 5.4.4 com ScriptCore da instalacao. Instalado=$Instalado"

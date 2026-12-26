@@ -12,7 +12,8 @@ $dados=Join-Path $raiz 'Server season 20.2-3\Data'
 $pasta=Join-Path $dados 'Monster\MonsterSetBase'
 $arquivo=Join-Path $pasta '006 - Arena.xml'
 $original='DCB06AAB11ACB47B6105EF9D755F5B88F4580809CA2DABE7AAF46926431FABE2'
-$alvo='E07581F1ED5977FB2FF0E37D4FDE1BF4F82F70A55E89814112F38F559EDDEC6E'
+$alvo='E052F30ADBA8E43B3DD2529D2BE4EC68D7C70A79132B10B86073F050D45B3211'
+$anterior='E07581F1ED5977FB2FF0E37D4FDE1BF4F82F70A55E89814112F38F559EDDEC6E'
 $utf8=[Text.UTF8Encoding]::new($false,$true)
 function Get-DigestArena([byte[]]$valor){
     $sha=[Security.Cryptography.SHA256]::Create()
@@ -35,8 +36,8 @@ foreach($caminho in $dados,$pasta,$arquivo){
 }
 $entrada=[IO.File]::ReadAllBytes($arquivo)
 $hash=Get-DigestArena $entrada
-if($hash -notin $original,$alvo){throw 'Arena diferente da analisada. Nenhuma alteração realizada.'}
-if($ConferirAtual -and $hash -ne $alvo){throw 'A Arena em disco ainda não corresponde ao perfil de 2.700.'}
+if($hash -notin $original,$anterior,$alvo){throw 'Arena diferente da analisada. Nenhuma alteração realizada.'}
+if($ConferirAtual -and $hash -ne $alvo){throw 'A Arena em disco ainda não corresponde ao perfil de 2.006.'}
 $texto=$utf8.GetString($entrada)
 
 # Quantidades em ordem de Config dentro de SPOT. Cada uma das 12 primeiras linhas
@@ -200,6 +201,52 @@ if($hash -eq $original){
     if($num -ne 337 -or $jaula -ne 12){throw 'Estrutura de grupos divergente.'}
     $texto=$linhas -join [char]10
 }
+# Perfil de combate. Redução segundo as interseções em 21x21, 13x13 e 7x7.
+# Os chefes continuam com uma unidade. Os centros e os tipos permanecem iguais.
+$perfil=[int[]]@(
+    5,6,5,6,7,6,10,8,10,8,8,7,5,5,10,6,5,5,7,8
+    7,6,5,4,7,8,6,7,6,5,7,6,9,6,6,8,6,6,8,10
+    7,5,5,5,6,5,8,8,6,6,7,7,8,6,9,7,7,6,8,6
+    7,5,7,5,6,6,6,6,5,6,6,5,8,7,7,6,7,7,5,6
+    6,7,5,6,6,5,5,6,9,8,7,6,7,8,6,6,9,7,5,6
+    5,5,7,4,5,8,6,7,5,5,5,5,6,4,6,6,5,6,6,7
+    4,6,4,8,3,4,4,4,5,5,5,6,6,6,6,6,4,6,5,6
+    8,5,7,6,4,6,7,6,5,5,5,5,5,6,5,7,5,6,6,7
+    5,5,5,5,4,6,7,6,7,6,6,6,6,7,6,8,6,6,6,6
+    5,7,5,5,4,6,5,7,7,5,6,9,6,6,5,5,7,5,6,8
+    5,4,7,5,4,5,5,7,5,6,6,5,6,6,5,7,5,7,6,7
+    5,5,5,7,7,7,6,5,9,6,6,7,7,6,6,5,5,6,4,6
+    8,8,9,9,9,7,11,8,6,9,10,6,6,5,5,5,6,7,6,6
+    6,6,6,6,7,8,6,8,6,9,8,5,7,6,6,5,5,5,10,5
+    5,5,5,5,5,5,5,5,5,5,5,6,5,5,5,5,5,6,5,5
+    6,6,6,6,6,7,7,6,6,7,6,6,9,8,11,4,4,3,3,4
+    3,6,6,5,6,7,6
+)
+if($perfil.Count -ne 327 -or ($perfil | Measure-Object -Sum).Sum -ne 1996){throw 'Revisar a distribuição de treino.'}
+if($hash -ne $alvo){
+    $linhas=$texto.Split([char]10)
+    $n=0;$jaula=0
+    for($i=0;$i -lt $linhas.Length;$i++){
+        $linha=$linhas[$i].Replace('2690 mobs normais/elite','1996 mobs normais/elite')
+        if($linha -match '<!-- JAULA [A-L] \|'){
+            $k=20*$jaula
+            $subtotal=($perfil[$k..($k+19)] | Measure-Object -Sum).Sum
+            $linha=$linha -replace '\d+ mobs \(',"$subtotal mobs ("
+            $jaula++
+        }
+        if($linha.Contains('<Config Class=')){
+            if($n -lt 327){
+                if($perfil[$n] -lt 1 -or $perfil[$n] -gt $quantidades[$n]){throw "Quantidades incompatíveis no grupo $n"}
+                $linha=$linha.Replace(('Quantity="{0}"' -f $quantidades[$n]),('Quantity="{0}"' -f $perfil[$n]))
+            }
+            $n++
+        }
+        $linhas[$i]=$linha
+    }
+    if($n -ne 337 -or $jaula -ne 12){throw 'Estrutura inesperada na revisão da Arena.'}
+    $texto=$linhas -join [char]10
+}
+$quantidades=$perfil
 $saida=$utf8.GetBytes($texto)
 if((Get-DigestArena $saida) -ne $alvo){throw 'O resultado divergiu da revisão. Nenhum XML foi substituído.'}
 
@@ -257,11 +304,11 @@ elseif($Aplicar){
     try{
         $fluxo=[IO.File]::Open($temp,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
         try{$fluxo.Write($saida,0,$saida.Length);$fluxo.Flush($true)}finally{$fluxo.Dispose()}
-        if((Get-FileHash -LiteralPath $temp).Hash -ne $alvo -or (Get-FileHash -LiteralPath $arquivo).Hash -ne $original){throw 'Revisar escrita concorrente.'}
+        if((Get-FileHash -LiteralPath $temp).Hash -ne $alvo -or (Get-FileHash -LiteralPath $arquivo).Hash -ne $hash){throw 'Revisar escrita concorrente.'}
         Assert-ArenaParada
         [IO.File]::Replace($temp,$arquivo,[NullString]::Value)
         if((Get-FileHash -LiteralPath $arquivo).Hash -ne $alvo){throw 'Verificar o arquivo aplicado.'}
         $estado='Aplicado'
     }finally{if([IO.File]::Exists($temp)){[IO.File]::Delete($temp)}}
 }
-[pscustomobject]@{Estado=$estado;Mapa=6;Grupos=$grupos.Count;Treino=2690;Chefes=10;Total=2700;ClassesTreino=$treino.Count;CasasLivresCobertas=$cobertura.Count;SHA256=$alvo}
+[pscustomobject]@{Estado=$estado;Mapa=6;Grupos=$grupos.Count;Treino=1996;Chefes=10;Total=2006;ClassesTreino=$treino.Count;CasasLivresCobertas=$cobertura.Count;SHA256=$alvo}

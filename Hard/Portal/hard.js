@@ -520,7 +520,7 @@ function characterPlan(c,r,rates) {
     ${line('Falta na mochila',n(q.missing)+' Zen')}
     ${line('Pontos acumulados por resets',q.points===null?'Fora do limite':n(q.points))}
     ${muted('A estimativa soma os níveis normal e Master salvos e considera apenas o Zen da mochila.')}
-    ${link('reset','Ver as faixas de custo')}`);
+    ${link('central/reset','Agendar na Central Hard','btn')} ${link('reset','Ver as faixas de custo')}`);
 }
 function character(c,classes,r,rates) {
   const family=classes?.find(x=>x.classeBD===Math.floor(Number(c.classe)/16)*16);
@@ -924,8 +924,8 @@ async function classesPage(ctx) {
   const collection=(entries,labels)=>table(['Em português','Nome original'],entries.map(v=>[translated(labels,v),v]),undefined,'wrapCells');
   return page(classLabel(c.nome),html`${guideNav('classes')}${muted(c.status)}
     ${grid([card('Atributos iniciais',html`${attrTable(c)}${line('Vida',n(c.vida))}${line('Mana',n(c.mana))}${line('Pontos por nível',n(c.pontosNivel))}`),
-      card('Evoluções',table(['Classe','Nível','ID da missão'],c.evolucoes.map(e=>[
-        html`${classLabel(e.nome)}<br><small>${e.nome}</small>`,n(e.nivel),e.quest]),undefined,'wrapCells'))])}
+      card('Evoluções',table(['Classe','Nível final','Missões e níveis'],c.evolucoes.map(e=>[
+        html`${classLabel(e.nome)}<br><small>${e.nome}</small>`,n(e.nivel),e.etapas?.map(t=>'#'+t.id+' (Nv. '+n(t.nivel)+')').join(' → ')||String(e.quest)]),undefined,'wrapCells'))])}
     ${grid([card('Habilidades',html`${muted('Exemplos entre '+n(c.qtdHabilidades)+' registros')}${collection(c.habilidades,skillLabels)}
       ${line('Árvore de mestre',n(c.arvoreMaster))}${line('Árvore de aprimoramento',n(c.arvoreEnhanced))}`),
       card('Equipamentos',html`${muted('Exemplos entre '+n(c.qtdEquipamentos)+' registros')}${collection(c.itens,itemLabels)}${link('itens','Abrir catálogo de equipamentos')}`)])}
@@ -953,7 +953,7 @@ function commandBlock(c,settings) {
   const state=reset||farm?(ready?(canCopy?'Configurado para pelo menos uma faixa no mundo normal. Confirme no jogo.':'Desligado no mundo normal.'):'Disponibilidade a confirmar.'):c.status;
   return html`<article class="card"><div class="split"><h3>${commandLabel(c.comando)}</h3>${pill(c.categoria)}</div>
     <p>${friendly(c.descricao)}</p><p><code>${c.sintaxe}</code></p>
-    ${c.comando==='/resetinfo'?link('reset','Ver a simulação e a base fixa do jogo'):''}
+    ${['/resetinfo','/autoreset','/reset'].includes(c.comando.toLowerCase())?link('central/reset','Agendar ou pausar o reset'):''}
     ${farm && ready?table(['Conta','Treino','Minutos','Zen'],rows.map(r=>['AL'+r.al,farmEnabled(r)?'Ligado':'Desligado',n(r.farmLimite),n(r.farmZen)]),undefined,'compact'):''}
     ${reset?link('reset','Conferir custo, pontos e nível por conta'):farm?link('taxas','Conferir ativação, custo e limite de treino por conta'):html`${line('Custo',friendly(c.custo))}${line('Disponibilidade',c.vip)}
       <p class="stacked">${friendly(c.requisitos)}</p>${muted(friendly(c.restricoes))}`}
@@ -1368,17 +1368,18 @@ async function reset(ctx) {
       return n(cost)+' Zen · '+n(covered*r.pontos)+' pontos adicionais · '+n(meta*r.pontos)+' acumulados';
     });
   };
-  return page('Central de reset',html`${guideNav('reset')}${link('resetconta','Conferir meu próximo reset','btn')}
-    <div class="split"><h2>Configuração local de <code>/reset</code></h2>${refresh}</div>
+  return page('Central de reset',html`${guideNav('reset')}${link('central/reset','Agendar ou pausar o reset','btn')} ${link('resetconta','Conferir meu próximo reset')}
+    ${note('O agendamento exige validação do personagem. Saia do jogo por pelo menos dois minutos, sem loja ou ataque offline. O automático pausa quando o preço sobe além do valor aceito.')}
+    <div class="split"><h2>Comando nativo <code>/reset</code></h2>${refresh}</div>
     ${muted(scheduleStamp(t))}${resetSummary(t)}
     ${choices.some(c=>enabled(c.row))?calcBox('referencia','Estimativa pela base fixa',[select('faixa','Mundo e categoria',choices.map(({name},i)=>[i,name])),number('vezes','Quantidade de resets',1,1)],
       'Multiplica somente os campos de custo e pontos do comando. O cálculo não consulta a tabela de faixas progressivas do jogo e não garante o valor final.'):''}
     <h2 class="stacked">Planejar uma meta Hard</h2>
     ${sandbox}${grid([calcBox('metas','Calcular meta',[number('agora','Resets atuais'),number('meta','Meta',1)],
-      'Nível proposto '+n(r.nivel)+' · '+n(r.pontos)+' pontos por reset. O custo considera apenas os resets que faltam.'),
-      card('Custos propostos',table(['Do reset','Até','Zen por reset'],r.faixas.map(f=>[n(f.de),f.ate==null?'Em diante':n(f.ate),n(f.zen)])))])}
+      'Nível exigido '+n(r.nivel)+' · '+n(r.pontos)+' pontos por reset. O custo considera apenas os resets que faltam.'),
+      card('Custo por faixa',table(['Do reset','Até','Zen por reset'],r.faixas.map(f=>[n(f.de),f.ate==null?'Em diante':n(f.ate),n(f.zen)])))])}
     ${detail('Onde encontro minha categoria?',html`<p>Abra ${link('painel','Minha conta')} e confira o número após AL. Use o mundo em que pretende jogar.</p>`)}
-    ${detail('O cálculo executa o reset?',muted('Os cálculos apenas estimam custos e pontos. O reset automático não foi confirmado no jogo.'))}`);
+    ${detail('O cálculo executa o reset?',muted('A simulação não movimenta Zen. Para agendar uma vez ou repetir, confirme no painel da Central Hard.'))}`);
 }
 async function calculators(ctx) {
   const r=await get('regras'),s=r.servicos,cal=r.calendario;

@@ -27,7 +27,7 @@ if(!$join -or !($log -match 'Connected to DataServer successfully')){throw 'Sem 
 $result=foreach($id in 6,122,142){
  $f=Get-ChildItem -LiteralPath $base -File -Filter ('{0:000} -*.xml' -f $id)
  if(@($f).Count -ne 1 -or $f.LastWriteTime -gt $inicio){throw "Verificar se houve edicao posterior no mapa $id"}
- if($id -eq 6 -and (Get-FileHash -LiteralPath $f.FullName).Hash -eq 'E07581F1ED5977FB2FF0E37D4FDE1BF4F82F70A55E89814112F38F559EDDEC6E'){
+ if($id -eq 6 -and (Get-FileHash -LiteralPath $f.FullName).Hash -eq 'E052F30ADBA8E43B3DD2529D2BE4EC68D7C70A79132B10B86073F050D45B3211'){
   [void](& "$root\Ajustes\Arena\Validar-Arena.ps1")
  }else{
  $dir=if($id -eq 6){'Arena-20261216-234236689'}else{'Mapas-20261217-095324162'}

@@ -1,5 +1,9 @@
 ﻿# Arena com menos concentração e mais variedade
 
+Em 26/12, o [perfil de combate](PRIORIDADE_1.md) passou a usar **2.006 monstros**. Os 337 grupos, as 162 classes de treino, os dez chefes e a cobertura de 7.010 casas permanecem. Para conferir a edição instalada, execute `Scripts/Ajustar-Arena.ps1 -ConferirAtual`.
+
+## Histórico de 22/12
+
 O perfil de 22/12 reduz a população configurada de **3.754 para 2.700 monstros** (28,08% a menos). Mantém os 337 grupos, os dez chefes e todas as 112 classes de treino anteriores. Cinquenta classes adicionais da mesma distribuição entram no lugar de reforços repetidos. São **162 classes de treino** no total.
 
 | Grupo de origem no XML | Spots | Antes | Agora |

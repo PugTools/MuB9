@@ -38,6 +38,33 @@ function Testar-ConexaoMu([int]$origem,[int]$destino){
  return $false
 }
 $ajustes=@('1/58','1/95','1/160','1/161','7/132','7/175','7/197','7/228','33/14','56/137','100/195','132/233','1/64','1/156','2/282','4/558','4/562','31/90','37/31','38/20','38/38','125/138','128/241','129/142','131/26','26/13','56/138','36/18','124/83','1/253','7/283','29/19','37/58','138/49','131/5','143/216','24/10','56/139','126/121','128/93','131/11','131/261','132/333','137/263','143/344','125/121','128/236','132/334','136/135','143/297','26/18','29/11','131/46','135/80')
+# Os spots unitários entram antes da lista MONSTER. Reassociar erros futuros
+# à ordem histórica para não comparar monstros diferentes pelo mesmo número.
+function Get-OrdemOrigem([int]$mapa,[int]$ordem,[int]$classe){
+ $dir=Join-Path $server 'Data\Monster\MonsterSetBase'
+ $valores=@(foreach($f in Get-ChildItem -LiteralPath $dir -Filter ('{0:000} -*.xml' -f $mapa) -File){
+    $doc=[xml]::new();$doc.XmlResolver=$null;$doc.Load($f.FullName)
+    $agora=0;$antes=0
+    foreach($no in $doc.SelectNodes('/MonsterSetBase/*/node()')){
+        if($no.NodeType -eq 'Comment' -and $no.Value -match '^ B9 spot unitario \d+ $'){$antes++;continue}
+        if($no.Name -ne 'Config'){continue}
+        $q=[Math]::Max(1,[int]$no.GetAttribute('Quantity'))
+        $marca=$no.NextSibling
+        $novo=$marca -and $marca.NodeType -eq 'Comment' -and $marca.Value -match '^ B9 origem (\d+) em '
+        if($ordem -ge $agora -and $ordem -lt $agora+$q){
+            if([int]$no.Class -eq $classe){
+                if($novo){[int]$Matches[1]}else{$antes+$ordem-$agora}
+            }
+            break
+        }
+        if(!$novo){$antes+=$q}
+        $agora+=$q
+    }
+ })
+ $unicos=@($valores|Sort-Object -Unique)
+ if($unicos.Count -eq 1){return $unicos[0]}
+ return $null
+}
 $resumo=foreach($mundo in 'GameServer','GameServerCS'){
  $pr=Obter-ProcessoMu $mundo 'GameServer'
  $ini=$pr.StartTime
@@ -49,7 +76,9 @@ $resumo=foreach($mundo in 'GameServer','GameServerCS'){
  $js=@(Ler-LogMu 'JoinServer' $ini)
  $erros=@(foreach($linha in $log){
     if($linha -match 'Location Error number:(\d+).*?MonsterClass:(\d+) - Map:(\d+) '){
-      [pscustomobject]@{mapa=[int]$Matches[3];ordem=[int]$Matches[1];classe=[int]$Matches[2];reincidente=("$($Matches[3])/$($Matches[1])" -in $ajustes)}
+      $id=[int]$Matches[3];$atual=[int]$Matches[1];$classe=[int]$Matches[2]
+      $origem=Get-OrdemOrigem $id $atual $classe
+      [pscustomobject]@{mapa=$id;ordem=$origem;ordemAtual=$atual;classe=$classe;reincidente=("$id/$origem" -in $ajustes)}
     }
  })
  $consultas=@(foreach($linha in $log){if($linha -match 'MU B9 - Consulta recebido (/[a-z]+)$'){$Matches[1]}})
@@ -82,4 +111,4 @@ foreach($item in $resumo){
  "$($item.mundo) TCP $($item.porta) pronto=$($item.pronto) falhas de posicao=$($item.falhasDePosicao.Count) reincidencias=$($item.reincidencias) consultas vistas=$($item.consultasRecebidas.Count) erros Lua registrados=$($item.consultasComFalha.Count)"
  if(!$item.pronto){$item.sinais|Out-String}
 }
-if(@($resumo|Where-Object {!$_.pronto -or $_.reincidencias -or $_.consultasComFalha.Count}).Count){throw 'Revise as conexoes, os pontos corrigidos ou o modulo Lua.'}
+if(@($resumo|Where-Object {!$_.pronto -or $_.falhasDePosicao.Count -or $_.consultasComFalha.Count}).Count){throw 'Revise as conexoes, os pontos corrigidos ou o modulo Lua.'}

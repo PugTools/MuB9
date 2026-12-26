@@ -162,17 +162,17 @@ local dicas = {
     banco = {"Use /banco ou /bau para consultar o saldo. Guarde e retire Zen pelo bau do jogo.",
         "No portal, abra Baus e lojas para consultar os saldos salvos."},
     mercado = {"Portal MU > Mercado > Meus anuncios. Confira os precos na loja do jogo.",
-        "Negocie pela loja pessoal. /Buy e /Sell publicam avisos. Loja offline: /offstore."},
+        "Loja offline com /offstore. Para joias, abra Central Hard > Marketplace no portal."},
     joias = {"Use /joias para ver a mochila. /joias painel envia a contagem ao portal por 10 min.",
-        "O banco de joias do portal ainda nao aceita depositos ou saques."},
+        "No portal, abra Central Hard > Banco de joias. Confira os lotes liberados."},
     recompensa = {"Use /recompensa para ver os abates na Arena nesta sessao.",
-        "Confira o Gremory Case no cliente. No portal, abra Progresso."},
+        "Veja o Gremory Case no jogo e Central Hard > Recompensas no portal."},
     participar = {"Use /participar bc, ds, cc ou it para consultar um evento.",
         "Use /participar desafio no mundo normal para o quiz, a conta ou a palavra da vez."},
     reset = {"Use /resetinfo para consultar o proximo custo e os niveis que faltam.",
-        "Reset automatico e manual aguardam liberacao. Nenhum valor sera cobrado."},
+        "Portal > Central Hard > Reset. Escolha manual ou automatico e confirme o custo."},
     treino = {"Use /treino auto ou /treino Lorencia. Use /treino Arena 2 para outro grupo.",
-        "O ponto indicado e o centro da area. A quantidade viva varia durante o combate."},
+        "Use /treino iniciar e /treino medir para consultar XP, Zen e atividade na Arena."},
 }
 -- Usar o relogio do servidor somente quando estiver alinhado a Brasilia.
 local function brasilia()
@@ -289,6 +289,16 @@ local function simularPesos(index,pedido)
     preparar(index,p,"/autostat",taxa,novo)
 end
 -- Delta do saldo observado. Inclui compras e gastos ocorridos durante a medicao.
+-- Conta apenas chamadas que chegam ao evento Lua durante uma medicao.
+-- O evento nao confirma dano. A decisao de uso continua com o jogo.
+local function observarMagia(index,skill)
+    local base=medidas[index]
+    if base and base.mapa==mapaArena and type(skill)=="number" and skill>=0 and skill<=65535 and skill%1==0 then
+        base.usos=base.usos+1
+        base.ultima=skill
+    end
+    return true
+end
 local function medirTreino(index,pedido,agora)
     if pedido=="cancelar" then
         medidas[index]=nil
@@ -301,7 +311,7 @@ local function medirTreino(index,pedido,agora)
     end
     local atual={tick=agora,al=numero(p.AccountLevel),mapa=numero(p.Map),zen=numero(p.Money),nivel=numero(p.Level),
         mestre=numero(p.MasterLevel),xp=numero(p.Experience),xpM=numero(p.MasterExperience),reset=numero(p.Reset),
-        abates=abates[index] or 0}
+        abates=abates[index] or 0,usos=0}
     local base=medidas[index]
     if not base or pedido=="iniciar" then
         medidas[index]=atual
@@ -320,7 +330,14 @@ local function medirTreino(index,pedido,agora)
     else
         enviar(index,string.format("XP normal +%d | XP Master +%d | AL%d",atual.xp-base.xp,atual.xpM-base.xpM,atual.al))
     end
-    if base.mapa==mapaArena and not erroArena then enviar(index,string.format("Arena: %d abates no intervalo.",atual.abates-base.abates)) end
+    if base.mapa==mapaArena then
+        if not erroArena then enviar(index,string.format("Arena: %d abates no intervalo.",atual.abates-base.abates)) end
+        if base.ultima then
+            enviar(index,string.format("Habilidades observadas: %d | Ultimo ID: %d | Nao confirma dano.",base.usos,base.ultima))
+        else
+            enviar(index,"Sem registro de habilidades no Lua. O jogo pode nao enviar esse evento.")
+        end
+    end
     enviar(index,"Variacao da mochila inclui gastos e trocas. Use /treino iniciar para recomecar.")
 end
 local function consultar(index, nome, arg)
@@ -338,8 +355,8 @@ local function consultar(index, nome, arg)
     if nome=="/joias" and pedido=="painel" then return consultarJoias(index,true) end
     if nome=="/autostat" then return simularPesos(index,pedido) end
     if nome=="/autoreset" then
-        enviar(index,"Reset automatico indisponivel. Use /resetinfo ou Meu reset no portal.")
-        return enviar(index,"Use /autostat 2 3 1 4 0 para simular a divisao dos pontos livres.")
+        enviar(index,"Portal > Central Hard > Reset. Escolha automatico e confirme o custo em Zen.")
+        return enviar(index,"Exige validacao e 2 min desconectado, sem loja ou ataque offline. Chat apenas orienta.")
     end
     if nome=="/eventos" and (pedido=="off" or pedido=="on") then
         silencioso[index]=pedido=="off" or nil
@@ -486,7 +503,7 @@ local function consultar(index, nome, arg)
                 else
                     enviar(index, "Pontos projetados fora do limite de calculo.")
                 end
-                enviar(index, "Simulacao. Reset gratuito desligado. O reset Hard aguarda liberacao.")
+                enviar(index, "Agende no portal em Central Hard > Reset. Exige validacao e 2 min desconectado.")
                 return
             end
         end
@@ -553,7 +570,11 @@ local function onCommand(index, code, arg)
         return 1
     end
     if code==12 or code==23 or code==65 then
-        pcall(enviar,index,"Reset gratuito desligado. Use /resetinfo para consultar a meta Hard.")
+        if code==12 and type(arg)=="string" and arg:lower():match("^%s*auto%s*$") then
+            pcall(consultar,index,"/autoreset","")
+            return 1
+        end
+        pcall(enviar,index,"Reset gratuito desligado. Agende em Central Hard > Reset no portal.")
         if code==12 then
             pcall(function()
                 local ja=ultimo[index]
@@ -641,4 +662,5 @@ BridgeFunctionAttach("OnCommandManager", onCommand)
 BridgeFunctionAttach("OnCharacterEntry", entrar)
 BridgeFunctionAttach("OnCharacterClose", sair)
 BridgeFunctionAttach("OnMonsterDie", aoAbater)
+BridgeFunctionAttach("OnValidateSkillUse", observarMagia)
 LogAdd(3, "MU B9 - Consultas de leitura registradas")

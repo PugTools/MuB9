@@ -117,6 +117,16 @@ try{
  Invoke-CentralLab executar -Id $programa -Alvo AMage -Interno -Erro 52423
  [void](Invoke-EnsaioSql "UPDATE #Character SET Inventory=0x11")
  Assert-Ensaio "EXISTS(SELECT 1 FROM #B9CentralReset WHERE Modo='auto')"
+ foreach($bloqueado in @(
+   "UPDATE #MEMB_STAT SET ConnectStat=1 WHERE memb___id='LabA'",
+   "UPDATE #MEMB_STAT SET ConnectStat=0,DisConnectTM=GETDATE() WHERE memb___id='LabA'",
+   "UPDATE #MEMB_STAT SET DisConnectTM=DATEADD(minute,-3,GETDATE()) WHERE memb___id='LabA';INSERT #RestoreOffline VALUES('LabA')",
+   "UPDATE #RestoreOffline SET Account='LabC';INSERT #PersonalShopRenewalList VALUES('LabA',10,1)"
+ )){
+   [void](Invoke-EnsaioSql $bloqueado)
+   if(Invoke-EnsaioSql $fila){throw 'Fila selecionou conta ocupada.'}
+ }
+ [void](Invoke-EnsaioSql "UPDATE #PersonalShopRenewalList SET Status=0;UPDATE #RestoreOffline SET Account='Inativo'")
  $agendado=Invoke-EnsaioSql $fila
  if($agendado -ne 'LabA'){throw 'O agendador não encontrou a conta.'}
  Invoke-CentralLab executar -Id $programa -Alvo AMage -Interno -Falhar -Erro 52499
@@ -196,5 +206,58 @@ try{
  $reader=$cmd.ExecuteReader();$totais=@()
  try{do{$i=0;while($reader.Read()){$i++};$totais+=$i}while($reader.NextResult())}finally{$reader.Dispose();$cmd.Dispose()}
  if($totais.Count -ne 8 -or $totais[0] -ne 1 -or $totais[1] -ne 2 -or $totais[2] -ne 9 -or $totais[6] -ne 2){throw "Visão do titular divergente. $totais"}
+ # Agendamento e execução com os mesmos lotes do portal e fichas sintéticas.
+ # O sufixo de classe é sentinela de preservação, não uma codificação de evolução.
+ $catalogo=$arquivos.classes|ConvertFrom-Json
+ if($catalogo.Count -ne 15 -or @($catalogo.id|Sort-Object -Unique).Count -ne 15){throw 'Revisar catálogo.'}
+ foreach($cl in $catalogo){
+    $i=[int]$cl.id
+    if($i -notin 0..14 -or $cl.classeBD -ne 16*$i -or $cl.evolucoes[-1].id -ne 5){throw 'Família inválida.'}
+    $cod=[int]$cl.classeBD+4
+    $a=1000+$i;$n=5000+$i;$u="Conta$i";$nome="Teste$i"
+    $iniciais=@([int]$cl.forca,[int]$cl.agilidade,[int]$cl.vitalidade,[int]$cl.energia,[int]$cl.comando)
+    [void](Invoke-EnsaioSql @"
+INSERT #MEMB_INFO VALUES($a,'$u','0');
+INSERT #MEMB_STAT VALUES('$u',0,DATEADD(minute,-6,GETDATE()),'$u');
+INSERT #AccountCharacter(Id,AccountIndex,CharacterIndex_1) VALUES('$u',$a,$n);
+INSERT #Character VALUES('$u','$nome',$n,0,0,$cod,6,67,76,400,2000025,999,123,300,310,320,330,340,7,9,2,
+ CONVERT(binary(5975),REPLICATE('A',5975)),CONVERT(binary(246),REPLICATE('B',246)),CONVERT(binary(50),REPLICATE('C',50)));
+INSERT #MasterSkillTree VALUES('$nome',$n,1300,9000000000,CONVERT(binary(360),REPLICATE('D',360)),13);
+INSERT #EnhanceSkillTree VALUES('$nome',$n,CONVERT(binary(480),REPLICATE('E',480)),CONVERT(binary(160),REPLICATE('F',160)),17);
+"@)
+    $p=Invoke-CentralLab programar -Usuario $u -Alvo $nome -Tipo manual -Num 1000000
+    [void](Invoke-CentralLab validarreset -Usuario $u -Alvo $nome -Interno -Admin -Num 7 -Rotulo 'Teste isolado')
+    [void](Invoke-EnsaioSql "UPDATE #MasterSkillTree SET MasterLevel=1299 WHERE CharacterIndex=$n")
+    Invoke-CentralLab executar -Usuario $u -Alvo $nome -Id $p -Interno -Erro 52418
+    [void](Invoke-EnsaioSql "UPDATE #MasterSkillTree SET MasterLevel=1300 WHERE CharacterIndex=$n")
+    foreach($vez in 1,2){
+       if($vez -eq 2){
+          [void](Invoke-EnsaioSql "UPDATE #Character SET cLevel=400 WHERE CharacterIndex=$n;UPDATE #MasterSkillTree SET MasterLevel=1300 WHERE CharacterIndex=$n")
+          $p=Invoke-CentralLab programar -Usuario $u -Alvo $nome -Tipo auto -Num 1000000 -Id $fim
+          [void](Invoke-EnsaioSql "UPDATE #MEMB_STAT SET ConnectStat=1 WHERE memb___id='$u'")
+          Invoke-CentralLab executar -Usuario $u -Alvo $nome -Id $p -Interno -Erro 52413
+          [void](Invoke-EnsaioSql "UPDATE #MEMB_STAT SET ConnectStat=0,DisConnectTM=GETDATE() WHERE memb___id='$u'")
+          Invoke-CentralLab executar -Usuario $u -Alvo $nome -Id $p -Interno -Erro 52413
+          [void](Invoke-EnsaioSql "UPDATE #MEMB_STAT SET DisConnectTM=DATEADD(minute,-3,GETDATE()) WHERE memb___id='$u'")
+       }
+       if((Invoke-EnsaioSql $fila) -ne $u){throw "Fila de reset divergente em $nome"}
+       $fim=Invoke-CentralLab executar -Usuario $u -Alvo $nome -Id $p -Interno
+       [void](Invoke-CentralLab executar -Usuario $u -Alvo $nome -Id $p -Interno -Chave $fim)
+       $modo=if($vez -eq 1){'parado'}else{'auto'}
+       Assert-Ensaio @"
+EXISTS(SELECT 1 FROM #Character c JOIN #MasterSkillTree m ON m.CharacterIndex=c.CharacterIndex
+ JOIN #EnhanceSkillTree h ON h.CharacterIndex=c.CharacterIndex JOIN #B9CentralReset r ON r.Personagem=c.CharacterIndex
+ WHERE c.CharacterIndex=$n AND c.AccountID='$u' AND c.Name='$nome' AND c.Class=$cod AND c.MapNumber=6 AND MapPosX=67 AND MapPosY=76
+ AND r.Modo='$modo' AND r.Base=$vez AND ResetCount=$vez AND Money=2000025-$vez*1000000 AND cLevel=1 AND Experience=0
+ AND MasterLevel=0 AND MasterExperience=0 AND LevelUpPoint=$vez*500+7 AND Strength=$($iniciais[0]) AND Dexterity=$($iniciais[1])
+ AND Vitality=$($iniciais[2]) AND Energy=$($iniciais[3]) AND Leadership=$($iniciais[4]) AND FruitPoint=7 AND FruitAddPoint=9 AND FruitSubPoint=2
+ AND Inventory=CONVERT(binary(5975),REPLICATE('A',5975)) AND DATALENGTH(Inventory)=5975
+ AND MagicList=CONVERT(binary(246),REPLICATE('B',246)) AND Quest=CONVERT(binary(50),REPLICATE('C',50))
+ AND MasterSkill=CONVERT(binary(360),REPLICATE('D',360)) AND MasterPoint=13
+ AND EnhanceSkill=CONVERT(binary(480),REPLICATE('E',480)) AND EnhanceSkillPassive=CONVERT(binary(160),REPLICATE('F',160)) AND EnhancePoint=17)
+"@
+    }
+ }
+ '15 famílias. 15 manuais, 15 automáticos, reenvios, nível 1699 e reconexão. Equipamentos, magias, missões, árvores e pontos conferidos.'
  "Central em tempdb. $script:aceitos confirmações, $script:recusas recusas e reversões. GP 89, Zen 299930, taxas 70, 12 unidades preservadas."
 }finally{$cn.Dispose()}

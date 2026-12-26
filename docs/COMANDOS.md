@@ -45,7 +45,7 @@ A confirmação exige a mesma conta, personagem e classe, os valores envolvidos 
 | `/status` | Mostra os níveis normal e Master informados pela API, a soma e os resets. O cálculo não soma pontos da árvore Enhance como níveis. |
 | `/resetinfo` | Projeta o próximo reset no nível total 1.700, com 500 pontos acumulados por reset. Mostra o preço da [faixa](RESET.md) e quanto falta em níveis e Zen da mochila. Os dez primeiros custam 1.000.000 Zen cada na projeção. |
 | `/reset` | Solicita a previsão e, se a ficha estiver disponível e ativa, indica se as etapas Master e Enhance são reconhecidas pelo jogo. Pode avisar que faltam dados Master ou que há uma atividade em andamento. |
-| `/autoreset`, `/reset auto` | O modo automático permanece indisponível. Use **Meu reset** no portal para planejar. |
+| `/autoreset`, `/reset auto` | Mostram como ativar o automático em **Central Hard → Reset**. Confirme o custo no portal. A execução exige validação e dois minutos desconectado, sem loja ou ataque offline. |
 | `/mreset`, `/ereset` | Informam que o reset está desligado. |
 
 Nenhum desses comandos de reset executa a operação ou cobra a projeção no perfil descrito. Os exemplos de reset automático do laboratório pertencem ao [núcleo isolado](../Hard/Nucleo/Progresso.lua).
@@ -58,7 +58,7 @@ Nenhum desses comandos de reset executa a operação ou cobra a projeção no pe
 | `/treino auto` | Sugere um grupo acessível pelo nível mínimo e Zen disponível. Prioriza a proximidade entre nível do monstro e do personagem. Em empate prefere a viagem mais barata. |
 | `/treino Arena 2` | Procura o segundo grupo da Arena no Atlas. Substitua Arena pelo destino. O índice é opcional e começa em 1. O centro é aproximado e o acesso depende das regras do mapa. |
 | `/treino iniciar` | Começa uma medição ou descarta a anterior e estabelece uma nova referência. |
-| `/treino medir` | Mostra duração, variação líquida de Zen, projeção por hora, variações de XP normal e Master e, na Arena, abates no intervalo. Sem uma referência, inicia a medição. |
+| `/treino medir` | Mostra duração, variação líquida de Zen, projeção por hora, variações de XP normal e Master e, na Arena, abates e chamadas de habilidade recebidas pelo Lua. O último ID indica uma tentativa observada. Não comprova dano. Sem uma referência, inicia a medição. |
 | `/treino cancelar` | Apaga a referência desta sessão. |
 | `/recompensa` | Consulta abates da Arena na sessão. O aviso aos 25 abates é uma meta de treino sem prêmio. A contagem recomeça ao entrar no mundo. O Gremory Case é consultado no cliente. |
 
@@ -73,7 +73,7 @@ A medição requer uma sessão ativa. O Zen líquido inclui compras, gastos e tr
 | `/joias` | Contagem devolvida pelo jogo para Chaos, Bless, Soul, Life, Creation, Guardian e Harmony na mochila. Os pacotes, o baú e o Gremory ficam de fora. |
 | `/joias espaco` | Quantas casas estão livres e se o jogo informa espaço para uma Bless. Confira as pilhas diretamente na mochila. |
 | `/joias painel` | Envia a última [contagem da mochila](BANCO_JOIAS.md) para **Minha conta → Joias** por dez minutos. Atualize a página. O último arquivo local permanece até a próxima publicação. |
-| `/mercado` | Orienta sobre o [mural de preços e anúncios](MERCADO_NATIVO.md). Confira a oferta final e negocie na loja pessoal do jogo. |
+| `/mercado` | Orienta sobre o [mural de preços e anúncios](MERCADO_NATIVO.md). Para leilões e compras de joias, abra **Central Hard → Marketplace**. |
 
 Use o baú do jogo para guardar ou retirar bens. As consultas não transferem valores. A configuração das sete joias prevê pilhas de até 50. A forma como a API contabiliza uma pilha ainda requer confirmação no cliente.
 
