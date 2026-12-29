@@ -1,5 +1,12 @@
 # Comandos do chat
 
+## Painel do jogador em 29/12
+
+Em **Minha conta → Distribuir pontos**, selecione o personagem e digite um comando de atributo ou preencha os campos. O botão **Ver prévia** substitui a seleção. Confira o valor de Zen e o personagem antes de confirmar. Para gravar pelo site, encerre loja e ataque offline, saia do jogo por dois minutos e atualize a ficha. O servidor recusa pedidos com saldos ou atributos alterados, conta em uso, personagem de outro titular ou atributo acima de 65.000. A distribuição é definitiva. Caso a conexão caia, confira o saldo no painel antes de repetir.
+
+No jogo, use apenas o chat normal. O botão de copiar não executa o comando. Se a mensagem aparecer como texto, confira os pontos antes de usar o painel. O painel aceita as dez grafias de atributos da tabela. Outros comandos continuam exclusivos do jogo.
+
+
 Este guia descreve os arquivos do perfil Hard de 22/12/2026. O comportamento no cliente depende da geração do perfil, da carga do mundo e da ordem em que o GameServer encaminha os comandos para o Lua. A confirmação em jogo e a persistência depois de reconectar ainda estão pendentes.
 
 **Para consultar sem gastar Zen**, comece com `/ajuda`, `/status`, `/pontos 1000` ou `/resetinfo`. As consultas do módulo são gratuitas e compartilham um intervalo de 1 segundo por personagem. Se uma consulta não responder, aguarde antes de repetir. As ações de distribuição, as confirmações e o pedido de preço de PK compartilham outro intervalo de 1 segundo.

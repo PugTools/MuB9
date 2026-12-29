@@ -50,11 +50,62 @@ internal static partial class Portal
     private static bool MapaPronto(string titulo) {
         return Regex.IsMatch(titulo??"", @"MonsterCount\s*:\s*[1-9]\d*/[1-9]\d*");
     }
+    // Na sessao 0 o Windows pode ocultar a janela principal do processo.
+    private delegate bool VisitarJanela(IntPtr hwnd,IntPtr data);
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool EnumThreadWindows(uint thread,VisitarJanela callback,IntPtr data);
+    [System.Runtime.InteropServices.DllImport("user32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern int GetWindowText(IntPtr hwnd,StringBuilder text,int size);
+    private static string TituloMundo(Process process) {
+        string title=process.MainWindowTitle;
+        if(process.SessionId!=0 || title.Contains("MonsterCount")) return title;
+        foreach(ProcessThread thread in process.Threads) {
+            EnumThreadWindows((uint)thread.Id,delegate(IntPtr hwnd,IntPtr data){
+                var b=new StringBuilder(512);
+                if(GetWindowText(hwnd,b,b.Capacity)>0 && b.ToString().Contains("MonsterCount")){
+                    title=b.ToString();return false;
+                }
+                return true;
+            },IntPtr.Zero);
+            if(title.Contains("MonsterCount"))break;
+        }
+        return title;
+    }
+    [System.Runtime.InteropServices.DllImport("iphlpapi.dll")]
+    private static extern uint GetExtendedTcpTable([System.Runtime.InteropServices.Out] byte[] table,ref int size,bool sort,int family,int type,uint reserved);
+    private static int TcpPort(byte[] table,int pos){return table[pos]*256+table[pos+1];}
+    private static bool MundoAtivo(Process proc,string rel){
+        string title=TituloMundo(proc);
+        if(proc.SessionId!=0)return MapaPronto(title);
+        if(title.Contains("MonsterCount") && !MapaPronto(title))return false;
+        if((DateTime.UtcNow-proc.StartTime.ToUniversalTime()).TotalSeconds<15)return false;
+        string ini=Path.Combine(Path.GetDirectoryName(rel),@"DATA\GameServerInfo - Common.dat");
+        int listen=Port(ini,"ServerPort");
+        var needed=new HashSet<int>(new[]{Port(ini,"JoinServerPort"),Port(ini,"DataServerPort"),Port(ini,"EXDataServerPort")});
+        // AF_INET, TCP_TABLE_OWNER_PID_ALL. Cada MIB_TCPROW_OWNER_PID tem 24 bytes.
+        int size=0;
+        GetExtendedTcpTable(null,ref size,false,2,5,0);
+        if(size<4 || size>16777216)return false;
+        byte[] table=new byte[size];
+        if(GetExtendedTcpTable(table,ref size,false,2,5,0)!=0)return false;
+        int n=BitConverter.ToInt32(table,0);
+        if(n<0 || n>(size-4)/24)return false;
+        bool bound=false;
+        for(int i=0;i<n;i++){
+            int pos=4+24*i;
+            if(BitConverter.ToInt32(table,pos+20)!=proc.Id)continue;
+            int state=BitConverter.ToInt32(table,pos);
+            if(state==2 && TcpPort(table,pos+8)==listen)bound=true;
+            if(state==5 && BitConverter.ToUInt32(table,pos+12)==0x0100007f)
+                needed.Remove(TcpPort(table,pos+16));
+        }
+        return bound && needed.Count==0 && !proc.HasExited;
+    }
     private static bool Running(string exe,string rel) {
         foreach (var process in Process.GetProcessesByName(exe)) {
             using (process) {
                 try { if (String.Equals(process.MainModule.FileName, Path.Combine(Server,rel),StringComparison.OrdinalIgnoreCase)
-                      && (exe!="GameServer"||MapaPronto(process.MainWindowTitle))) return true; }
+                      && (exe!="GameServer"||MundoAtivo(process,rel))) return true; }
                 catch (Exception) {}
             }
         }

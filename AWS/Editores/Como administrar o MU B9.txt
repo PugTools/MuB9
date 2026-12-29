@@ -1,0 +1,21 @@
+﻿MU B9  |  Administração do servidor
+
+Os atalhos desta pasta operam no servidor da AWS. As alterações salvas no editor afetam o jogo em produção.
+
+Antes de editar
+Peça ao jogador para sair completamente da conta, inclusive de lojas e ataques offline. Veja o estado em MU - Gerenciar VIP. Se aparecer “Conta em uso”, aguarde e atualize a lista. Mantenha o servidor ligado.
+
+Contas, personagens e inventário
+Abra MU - Contas e personagens. Localize a conta e confira o nome do personagem. Salve apenas a seção que você editou. Na tela de inventário, Update sob Inventory salva a mochila do personagem. Update sob Storage salva o baú da conta. Feche e abra o cadastro novamente para conferir antes de liberar o login.
+
+VIP
+Abra MU - Gerenciar VIP. Selecione a conta e escolha Ouro ou Diamante por 1, 7 ou 30 dias. Confira a data prevista e o nome da conta antes de confirmar. A concessão administrativa não cobra do jogador. Use o painel de VIP para preservar o histórico e o tempo restante.
+
+Criar conta
+O atalho abre o cadastro HTTPS do próprio MU B9. Para um jogador novo, envie somente https://3.136.153.127/cadastro e deixe que ele escolha a própria senha. Nunca compartilhe o acesso remoto, as ferramentas de administração ou o pacote de instalação.
+
+Consultar itens
+O catálogo abre no navegador e serve para pesquisar os itens. A edição é feita no MuEditor.
+
+Ao terminar
+Feche os editores e use o X da janela de administração remota. Não use Sign out ou Desconectar usuário pelo Gerenciador de Tarefas. A sessão do Windows executa o jogo.

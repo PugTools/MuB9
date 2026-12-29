@@ -1,0 +1,410 @@
+﻿Mapa;X;Y;Classe;Monstro;Texto
+0;235;189;2;Budge Dragon;Spot Nv 4
+0;235;87;0;Bull Fighter;Spot Nv 6
+0;93;37;1;Hound;Spot Nv 9
+0;35;81;7;Giant;Spot Nv 17
+0;165;205;6;Lich;Spot Nv 14
+0;177;239;3;Spider;Spot Nv 2
+0;93;237;14;Skeleton;Spot Nv 19
+0;37;181;1;Hound;Spot Nv 9
+0;133;43;0;Bull Fighter;Spot Nv 6
+0;85;77;1;Hound;Spot Nv 9
+1;155;95;13;Hell Spider;Spot Nv 40
+1;75;167;11;Ghost;Spot Nv 32
+1;217;225;15;Skeleton Archer;Spot Nv 34
+1;161;153;17;Cyclops;Spot Nv 28
+1;32;246;14;Skeleton;Spot Nv 19
+1;68;87;5;Hell Hound;Spot Nv 38
+1;31;53;9;Thunder Lich;Spot Nv 44
+2;93;187;19;Yeti;Spot Nv 30
+2;169;187;23;Hommerd;Spot Nv 24
+2;167;131;24;Worm;Spot Nv 20
+2;51;205;22;Ice Monster;Spot Nv 22
+2;61;133;21;Assassin;Spot Nv 26
+2;237;125;24;Worm;Spot Nv 20
+2;107;53;23;Hommerd;Spot Nv 24
+2;129;209;19;Yeti;Spot Nv 30
+2;203;153;24;Worm;Spot Nv 20
+2;105;147;22;Ice Monster;Spot Nv 22
+2;67;45;22;Ice Monster;Spot Nv 22
+2;201;115;24;Worm;Spot Nv 20
+3;165;235;30;Forest Monster;Spot Nv 15
+3;91;33;28;Beetle Monster;Spot Nv 10
+3;99;179;32;Stone Golem;Spot Nv 18
+3;15;115;31;Agon;Spot Nv 16
+3;113;119;27;Chain Scorpion;Spot Nv 5
+3;239;97;3;Spider;Spot Nv 2
+3;125;67;29;Hunter;Spot Nv 13
+3;211;75;26;Goblin;Spot Nv 3
+3;59;237;32;Stone Golem;Spot Nv 18
+3;33;47;30;Forest Monster;Spot Nv 15
+3;211;183;31;Agon;Spot Nv 16
+3;39;163;31;Agon;Spot Nv 16
+4;193;103;36;Shadow;Spot Nv 47
+4;19;86;40;Death Knight;Spot Nv 62
+4;85;105;37;Devil;Spot Nv 60
+4;191;238;39;Poison Shadow;Spot Nv 50
+4;83;227;41;Death Cow;Spot Nv 57
+4;14;138;35;Death Gorgon;Spot Nv 64
+4;211;197;34;Cursed Wizard;Spot Nv 54
+6;75;113;861;Red Queen Raynor;Spot Nv 490
+6;38;66;122;Giant Ogre;Spot Nv 107
+6;96;19;782;Soram;Spot Nv 134
+6;25;7;779;Blood Soldier;Spot Nv 117
+6;14;113;336;Death Centurion;Spot Nv 130
+6;88;67;456;Ice Giant;Spot Nv 122
+6;58;32;140;Dark Skull Soldier;Spot Nv 125
+6;49;95;290;Lizard Warrior;Spot Nv 78
+6;11;40;129;Red Skeleton Knight;Spot Nv 127
+6;8;76;34;Cursed Wizard;Spot Nv 54
+6;51;5;780;Necron;Spot Nv 125
+6;57;73;69;Alquamos;Spot Nv 75
+7;43;165;48;Lizard King;Spot Nv 70
+7;205;99;51;Great Bahamut;Spot Nv 66
+7;19;105;46;Vepar;Spot Nv 45
+7;185;21;47;Valkyrie;Spot Nv 46
+7;151;163;52;Silver Valkyrie;Spot Nv 68
+7;45;37;45;Bahamut;Spot Nv 43
+7;103;105;51;Great Bahamut;Spot Nv 66
+8;107;167;58;Tantalos;Spot Nv 83
+8;119;37;60;Bloody wolf;Spot Nv 76
+8;165;123;62;Mutant;Spot Nv 72
+8;51;75;57;Iron Wheel;Spot Nv 80
+8;85;203;61;Beam Knight;Spot Nv 84
+8;37;135;58;Tantalos;Spot Nv 83
+8;107;91;60;Bloody wolf;Spot Nv 76
+10;89;33;70;Queen Rainier;Spot Nv 82
+10;35;99;74;Alpha Crust;Spot Nv 92
+10;51;187;75;Great Drakan;Spot Nv 100
+10;47;135;72;Phantom Knight;Spot Nv 96
+10;93;69;71;Mega Crust;Spot Nv 78
+10;17;27;69;Alquamos;Spot Nv 75
+10;51;71;70;Queen Rainier;Spot Nv 82
+24;105;23;146;Blood Soldier;Spot Nv 21
+24;117;89;144;Death Angel;Spot Nv 24
+24;43;73;160;Schriker;Spot Nv 40
+24;120;27;146;Blood Soldier;Spot Nv 21
+25;105;23;176;Blood Soldier;Spot Nv 37
+25;117;89;174;Death Angel;Spot Nv 40
+25;43;73;180;Schriker;Spot Nv 53
+25;120;27;176;Blood Soldier;Spot Nv 37
+26;105;23;184;Blood Soldier;Spot Nv 50
+26;117;89;182;Death Angel;Spot Nv 53
+26;43;73;188;Schriker;Spot Nv 69
+26;120;27;184;Blood Soldier;Spot Nv 50
+27;105;23;192;Blood Soldier;Spot Nv 70
+27;117;89;190;Death Angel;Spot Nv 74
+27;43;73;196;Schriker;Spot Nv 88
+27;120;27;192;Blood Soldier;Spot Nv 70
+28;105;23;262;Blood Soldier;Spot Nv 85
+28;117;89;260;Death Angel;Spot Nv 88
+28;43;73;266;Schriker;Spot Nv 105
+28;120;27;262;Blood Soldier;Spot Nv 85
+29;31;25;271;Aegis;Spot Nv 95
+29;99;103;273;Necron;Spot Nv 109
+29;37;91;274;Schriker;Spot Nv 119
+31;117;33;294;Ax Warrior;Spot Nv 75
+31;93;97;290;Lizard Warrior;Spot Nv 78
+31;183;159;292;Queen Bee;Spot Nv 92
+33;125;235;551;Bloody Golem;Spot Nv 117
+33;45;207;550;Bloody Death Rider;Spot Nv 115
+33;158;166;305;Blue Golem;Spot Nv 84
+33;151;46;308;Death Tree;Spot Nv 72
+33;87;171;307;Forest Orc;Spot Nv 74
+33;193;193;549;Bloody Orc;Spot Nv 114
+33;167;123;306;Death Rider;Spot Nv 78
+34;171;221;317;Soram;Spot Nv 134
+34;223;91;312;Bow Scout;Spot Nv 97
+34;189;27;310;Hammer Scout;Spot Nv 97
+34;144;87;312;Bow Scout;Spot Nv 97
+34;101;87;312;Bow Scout;Spot Nv 97
+34;163;33;310;Hammer Scout;Spot Nv 97
+34;212;61;310;Hammer Scout;Spot Nv 97
+36;31;25;331;Aegis;Spot Nv 111
+36;99;103;335;Necron;Spot Nv 125
+36;37;91;337;Schriker;Spot Nv 135
+36;120;27;333;Blood Soldier;Spot Nv 117
+37;47;145;554;Kentauros Warrior;Spot Nv 126
+37;85;235;351;Splinter Wolf;Spot Nv 80
+37;225;119;353;Satyros;Spot Nv 85
+37;181;173;352;Iron Rider;Spot Nv 82
+37;31;83;350;Berserker;Spot Nv 100
+37;137;50;355;Kentauros;Spot Nv 93
+37;115;137;553;Berserker Warrior;Spot Nv 123
+38;155;103;360;Dreadfear;Spot Nv 119
+38;197;127;359;Twin Tale;Spot Nv 117
+38;98;79;358;Persona;Spot Nv 118
+38;137;68;358;Persona;Spot Nv 118
+38;155;133;358;Persona;Spot Nv 118
+38;97;105;359;Twin Tale;Spot Nv 117
+38;183;87;358;Persona;Spot Nv 118
+41;61;127;409;Balram (Trainee Soldier);Spot Nv 117
+41;95;69;410;Death Spirit (Trainee Soldier);Spot Nv 118
+41;133;143;411;Soram (Trainee Soldier);Spot Nv 119
+42;95;195;410;Death Spirit (Trainee Soldier);Spot Nv 118
+51;85;61;420;Werewolf;Spot Nv 24
+51;223;73;425;Captain Grizzly;Spot Nv 48
+51;115;113;421;Polluted Butterfly;Spot Nv 13
+51;159;57;424;Grizzly;Spot Nv 43
+51;33;135;3;Spider;Spot Nv 2
+51;203;131;423;Totem Golem;Spot Nv 36
+51;127;23;422;Cursed Lich;Spot Nv 30
+51;135;199;418;Strange Rabbit;Spot Nv 4
+51;151;115;419;Hideous Rabbit;Spot Nv 19
+51;113;159;421;Polluted Butterfly;Spot Nv 13
+51;191;25;424;Grizzly;Spot Nv 43
+51;187;95;424;Grizzly;Spot Nv 43
+56;233;231;447;Thunder Napin;Spot Nv 97
+56;9;229;449;Blaze Napin;Spot Nv 107
+56;146;23;557;Sapi Queen;Spot Nv 131
+56;223;51;444;Shadow Pawn;Spot Nv 98
+56;173;143;558;Ice Napin;Spot Nv 135
+56;169;219;441;Sapi-Unus;Spot Nv 95
+56;67;209;443;Sapi-Tres;Spot Nv 102
+57;139;215;457;Coolutin;Spot Nv 132
+57;115;161;456;Ice Giant;Spot Nv 122
+57;189;59;458;Iron Knight;Spot Nv 142
+63;143;191;486;Blood Assassin;Spot Nv 107
+63;217;131;487;Cruel Blood Assassin;Spot Nv 109
+63;153;99;489;Burning Lava Giant;Spot Nv 111
+80;61;175;573;Crypta;Spot Nv 111
+80;229;97;569;Venomous Chain Scorpion;Spot Nv 99
+80;43;101;574;Crypos;Spot Nv 114
+80;177;157;570;Bone Scorpion;Spot Nv 103
+80;97;115;571;Orcus;Spot Nv 105
+80;153;77;569;Venomous Chain Scorpion;Spot Nv 99
+80;213;39;571;Orcus;Spot Nv 105
+81;187;85;576;Narcondra;Spot Nv 120
+81;115;123;571;Orcus;Spot Nv 105
+81;53;123;575;Condra;Spot Nv 117
+81;147;113;572;Gollock;Spot Nv 108
+81;71;173;571;Orcus;Spot Nv 105
+81;107;39;575;Condra;Spot Nv 117
+81;165;35;576;Narcondra;Spot Nv 120
+91;199;171;589;Ubaid Devilfairy;Spot Nv 99
+91;111;85;586;Devilfairy;Spot Nv 88
+91;149;35;588;Elemental Knight;Spot Nv 93
+91;189;79;590;Ubaid Elemental Beast;Spot Nv 101
+91;47;84;587;Elemental Beast;Spot Nv 91
+91;241;46;591;Ubaid Elemental Knight;Spot Nv 103
+91;236;232;589;Ubaid Devilfairy;Spot Nv 99
+95;169;21;608;Debenter Devilfairy;Spot Nv 105
+95;223;57;610;Debenter Elemental Knight;Spot Nv 109
+95;86;86;609;Deventer Elemental Beast;Spot Nv 107
+95;48;32;608;Debenter Devilfairy;Spot Nv 105
+95;148;93;608;Debenter Devilfairy;Spot Nv 105
+95;116;11;609;Deventer Elemental Beast;Spot Nv 107
+95;196;98;609;Deventer Elemental Beast;Spot Nv 107
+100;91;29;671;Uruk Elemental Beast;Spot Nv 117
+100;219;143;672;Uruk Elemental Knight;Spot Nv 119
+100;167;206;670;Uruk Devil Fairy;Spot Nv 115
+100;151;10;670;Uruk Devil Fairy;Spot Nv 115
+100;93;170;670;Uruk Devil Fairy;Spot Nv 115
+100;188;89;670;Uruk Devil Fairy;Spot Nv 115
+100;156;145;670;Uruk Devil Fairy;Spot Nv 115
+110;190;16;713;Nars Devil Fairy;Spot Nv 116
+110;36;75;714;Nars Elemental Beast;Spot Nv 118
+110;184;74;715;Nars Elemental Knight;Spot Nv 120
+110;234;236;714;Nars Elemental Beast;Spot Nv 118
+110;88;50;714;Nars Elemental Beast;Spot Nv 118
+110;217;105;713;Nars Devil Fairy;Spot Nv 116
+110;144;238;714;Nars Elemental Beast;Spot Nv 118
+112;12;236;732;Ferea Fighter;Spot Nv 123
+112;47;36;731;Ferea Archer;Spot Nv 122
+112;182;74;730;Ferea Knight;Spot Nv 121
+112;118;14;732;Ferea Fighter;Spot Nv 123
+112;141;215;732;Ferea Fighter;Spot Nv 123
+112;119;141;731;Ferea Archer;Spot Nv 122
+112;18;163;732;Ferea Fighter;Spot Nv 123
+113;232;104;745;Vasuki;Spot Nv 194
+113;141;15;744;Bass;Spot Nv 193
+113;121;199;743;Paraca;Spot Nv 192
+113;207;32;743;Paraca;Spot Nv 192
+113;84;45;745;Vasuki;Spot Nv 194
+113;229;166;744;Bass;Spot Nv 193
+113;180;217;744;Bass;Spot Nv 193
+116;95;241;771;Deep Dungeon Cyclops;Spot Nv 170
+116;5;146;767;Deep Dungeon Skeleton Warrior;Spot Nv 170
+116;219;199;770;Deep Dungeon Larva;Spot Nv 170
+116;20;231;767;Deep Dungeon Skeleton Warrior;Spot Nv 170
+116;208;129;771;Deep Dungeon Cyclops;Spot Nv 170
+116;149;188;767;Deep Dungeon Skeleton Warrior;Spot Nv 170
+116;61;148;771;Deep Dungeon Cyclops;Spot Nv 170
+117;141;55;768;Deep Dungeon Chief Skeleton Arc;Spot Nv 230
+117;221;119;771;Deep Dungeon Cyclops;Spot Nv 170
+117;197;9;772;Deep Dungeon Ghost;Spot Nv 200
+117;53;126;771;Deep Dungeon Cyclops;Spot Nv 170
+117;10;21;768;Deep Dungeon Chief Skeleton Arc;Spot Nv 230
+117;73;28;768;Deep Dungeon Chief Skeleton Arc;Spot Nv 230
+117;242;66;771;Deep Dungeon Cyclops;Spot Nv 170
+118;35;178;773;Deep Dungeon Hell Hound;Spot Nv 200
+118;205;199;774;Deep Dungeon Hell Spider;Spot Nv 250
+118;113;194;768;Deep Dungeon Chief Skeleton Arc;Spot Nv 230
+118;24;101;773;Deep Dungeon Hell Hound;Spot Nv 200
+118;47;242;768;Deep Dungeon Chief Skeleton Arc;Spot Nv 230
+118;64;53;768;Deep Dungeon Chief Skeleton Arc;Spot Nv 230
+118;166;241;768;Deep Dungeon Chief Skeleton Arc;Spot Nv 230
+119;245;71;775;Deep Dungeon Thunder Lich;Spot Nv 275
+119;243;163;774;Deep Dungeon Hell Spider;Spot Nv 250
+119;184;61;769;Deep Dungeon Elite Skeleton War;Spot Nv 250
+119;117;14;769;Deep Dungeon Elite Skeleton War;Spot Nv 250
+119;201;122;769;Deep Dungeon Elite Skeleton War;Spot Nv 250
+119;25;15;769;Deep Dungeon Elite Skeleton War;Spot Nv 250
+119;202;7;769;Deep Dungeon Elite Skeleton War;Spot Nv 250
+120;241;78;777;Deep Dungeon Dark Knight;Spot Nv 275
+120;11;89;775;Deep Dungeon Thunder Lich;Spot Nv 275
+120;193;41;776;Deep Dungeon Poison Bull Fighte;Spot Nv 275
+120;40;198;767;Deep Dungeon Skeleton Warrior;Spot Nv 170
+120;182;189;777;Deep Dungeon Dark Knight;Spot Nv 275
+120;128;59;775;Deep Dungeon Thunder Lich;Spot Nv 275
+120;191;129;777;Deep Dungeon Dark Knight;Spot Nv 275
+122;202;206;788;Swamp Wizard;Spot Nv 275
+122;219;27;789;Mutton Tile;Spot Nv 275
+122;61;9;786;Swarmface;Spot Nv 275
+122;58;167;787;Wooden Beast;Spot Nv 275
+122;210;153;788;Swamp Wizard;Spot Nv 275
+122;129;201;788;Swamp Wizard;Spot Nv 275
+122;23;197;789;Mutton Tile;Spot Nv 275
+123;153;99;814;Dead Digger;Spot Nv 400
+123;141;35;812;Mine Porter;Spot Nv 380
+123;237;12;810;Mine Digger;Spot Nv 380
+123;88;52;816;Dead Porter;Spot Nv 400
+123;146;8;811;Mine Carrier;Spot Nv 380
+123;223;46;813;Mine Driller;Spot Nv 380
+123;105;79;812;Mine Porter;Spot Nv 380
+124;153;99;814;Dead Digger;Spot Nv 400
+124;141;35;812;Mine Porter;Spot Nv 380
+124;237;12;810;Mine Digger;Spot Nv 380
+124;88;52;816;Dead Porter;Spot Nv 400
+124;146;8;811;Mine Carrier;Spot Nv 380
+124;223;46;813;Mine Driller;Spot Nv 380
+124;105;79;812;Mine Porter;Spot Nv 380
+125;153;99;814;Dead Digger;Spot Nv 400
+125;141;35;812;Mine Porter;Spot Nv 380
+125;237;12;810;Mine Digger;Spot Nv 380
+125;88;52;816;Dead Porter;Spot Nv 400
+125;146;8;811;Mine Carrier;Spot Nv 380
+125;223;46;813;Mine Driller;Spot Nv 380
+125;105;79;812;Mine Porter;Spot Nv 380
+126;153;99;814;Dead Digger;Spot Nv 400
+126;141;35;812;Mine Porter;Spot Nv 380
+126;237;12;810;Mine Digger;Spot Nv 380
+126;88;52;816;Dead Porter;Spot Nv 400
+126;146;8;811;Mine Carrier;Spot Nv 380
+126;223;46;813;Mine Driller;Spot Nv 380
+126;105;79;812;Mine Porter;Spot Nv 380
+127;153;99;814;Dead Digger;Spot Nv 400
+127;141;35;812;Mine Porter;Spot Nv 380
+127;237;12;810;Mine Digger;Spot Nv 380
+127;88;52;816;Dead Porter;Spot Nv 400
+127;146;8;811;Mine Carrier;Spot Nv 380
+127;223;46;813;Mine Driller;Spot Nv 380
+127;105;79;812;Mine Porter;Spot Nv 380
+128;141;73;832;Bahamut of Abyss;Spot Nv 410
+128;105;169;833;Vepar of Abyss;Spot Nv 410
+128;217;87;833;Vepar of Abyss;Spot Nv 410
+128;229;177;832;Bahamut of Abyss;Spot Nv 410
+128;93;17;833;Vepar of Abyss;Spot Nv 410
+128;35;115;832;Bahamut of Abyss;Spot Nv 410
+128;169;213;832;Bahamut of Abyss;Spot Nv 410
+129;143;165;834;Medium Bahamut of Abyss;Spot Nv 430
+129;97;57;835;Silver Valkyrie of Abyss;Spot Nv 430
+129;75;157;834;Medium Bahamut of Abyss;Spot Nv 430
+129;47;211;835;Silver Valkyrie of Abyss;Spot Nv 430
+129;143;231;835;Silver Valkyrie of Abyss;Spot Nv 430
+129;167;27;835;Silver Valkyrie of Abyss;Spot Nv 430
+129;151;92;835;Silver Valkyrie of Abyss;Spot Nv 430
+130;151;117;836;Great Bahamut of Abyss;Spot Nv 445
+130;211;163;837;Lizard King of Abyss;Spot Nv 460
+130;73;93;836;Great Bahamut of Abyss;Spot Nv 445
+130;135;231;837;Lizard King of Abyss;Spot Nv 460
+130;23;153;836;Great Bahamut of Abyss;Spot Nv 445
+130;225;57;837;Lizard King of Abyss;Spot Nv 460
+130;80;187;836;Great Bahamut of Abyss;Spot Nv 445
+131;137;161;846;Scorched Assasin;Spot Nv 470
+131;131;33;845;Scotched Warrior;Spot Nv 470
+131;31;45;847;Scotch Wizard;Spot Nv 480
+131;15;131;845;Scotched Warrior;Spot Nv 470
+131;237;203;845;Scotched Warrior;Spot Nv 470
+131;17;221;846;Scorched Assasin;Spot Nv 470
+131;98;219;847;Scotch Wizard;Spot Nv 480
+132;83;113;859;Red Alcamos;Spot Nv 490
+132;133;63;860;Red Megacrust;Spot Nv 495
+132;187;147;862;Red Alpha Crust;Spot Nv 495
+132;108;210;861;Red Queen Raynor;Spot Nv 490
+132;83;163;863;Red Phantom Knight;Spot Nv 500
+132;182;25;861;Red Queen Raynor;Spot Nv 490
+132;224;200;861;Red Queen Raynor;Spot Nv 490
+133;115;135;869;Temple Gargoyle;Spot Nv 530
+133;235;185;867;Temple Ogre;Spot Nv 520
+133;33;133;868;Temple Gramlin;Spot Nv 525
+134;163;73;876;Ashen Forest Orc;Spot Nv 555
+134;123;151;877;Ashen Deathrider;Spot Nv 555
+134;65;117;878;Ashen Witch Queen;Spot Nv 560
+134;179;18;875;Ashen Death tree;Spot Nv 550
+134;185;131;878;Ashen Witch Queen;Spot Nv 560
+134;48;40;876;Ashen Forest Orc;Spot Nv 555
+134;240;51;877;Ashen Deathrider;Spot Nv 555
+135;37;145;893;Old Crimson Minos;Spot Nv 195
+135;61;16;892;Old Crimson Lycan;Spot Nv 195
+135;190;15;894;Old Crimson Harpy;Spot Nv 195
+135;231;59;893;Old Crimson Minos;Spot Nv 195
+135;85;225;893;Old Crimson Minos;Spot Nv 195
+135;137;120;894;Old Crimson Harpy;Spot Nv 195
+135;157;161;894;Old Crimson Harpy;Spot Nv 195
+136;119;227;897;Crimson Harpy;Spot Nv 590
+136;39;145;896;Crimson Minos;Spot Nv 585
+136;61;16;895;Crimson Lycan;Spot Nv 585
+136;231;67;893;Old Crimson Minos;Spot Nv 195
+136;190;15;895;Crimson Lycan;Spot Nv 585
+136;12;68;895;Crimson Lycan;Spot Nv 585
+136;41;209;896;Crimson Minos;Spot Nv 585
+137;189;141;905;Under Persona;Spot Nv 615
+137;23;89;906;Under Twin Tale;Spot Nv 620
+137;150;231;907;Under Dreadfear;Spot Nv 620
+137;154;53;905;Under Persona;Spot Nv 615
+137;17;188;905;Under Persona;Spot Nv 615
+137;66;238;905;Under Persona;Spot Nv 615
+137;55;9;905;Under Persona;Spot Nv 615
+138;121;181;912;Magma Hook;Spot Nv 645
+138;105;31;911;Magma Gladiator;Spot Nv 640
+138;203;73;913;Magma Shaman;Spot Nv 650
+138;31;147;912;Magma Hook;Spot Nv 645
+138;221;201;913;Magma Shaman;Spot Nv 650
+138;45;233;911;Magma Gladiator;Spot Nv 640
+138;129;145;911;Magma Gladiator;Spot Nv 640
+140;69;8;927;Gore Blood Wolf;Spot Nv 678
+140;208;13;929;Gore Tantalos;Spot Nv 680
+140;240;149;928;Gore Beam Knight;Spot Nv 680
+140;120;206;926;Gore Mutant;Spot Nv 675
+140;59;68;929;Gore Tantalos;Spot Nv 680
+140;207;75;927;Gore Blood Wolf;Spot Nv 678
+140;27;188;929;Gore Tantalos;Spot Nv 680
+141;211;205;942;Storm Guard;Spot Nv 700
+141;85;241;943;Storm Reaper;Spot Nv 705
+141;28;43;944;Storm Fiend;Spot Nv 710
+141;217;112;942;Storm Guard;Spot Nv 700
+141;232;53;942;Storm Guard;Spot Nv 700
+141;134;12;942;Storm Guard;Spot Nv 700
+141;13;147;942;Storm Guard;Spot Nv 700
+142;53;182;955;Twisted Crypta;Spot Nv 900
+142;227;117;956;Twisted Gollock;Spot Nv 900
+142;34;57;957;Twisted Condra;Spot Nv 900
+142;112;41;959;Twisted Gollock (Elite);Spot Nv 910
+142;45;116;958;Twisted Crypta (Elite);Spot Nv 910
+142;208;186;960;Twisted Condra (Elite);Spot Nv 910
+142;169;67;955;Twisted Crypta;Spot Nv 900
+143;151;105;965;Devil Sorcerer;Spot Nv 950
+143;145;201;964;Devil Scythe;Spot Nv 950
+143;19;65;963;Devil Sword;Spot Nv 950
+143;84;96;963;Devil Sword;Spot Nv 950
+143;198;14;963;Devil Sword;Spot Nv 950
+143;34;197;963;Devil Sword;Spot Nv 950
+143;210;208;963;Devil Sword;Spot Nv 950
+144;153;139;969;Shadow Master of Doom;Spot Nv 1000
+144;137;45;970;Napin of Doom;Spot Nv 1000
+144;201;75;971;Sapi Queen of Doom;Spot Nv 1000
+144;85;175;969;Shadow Master of Doom;Spot Nv 1000
+144;67;89;969;Shadow Master of Doom;Spot Nv 1000
+144;25;159;970;Napin of Doom;Spot Nv 1000
+144;159;233;971;Sapi Queen of Doom;Spot Nv 1000

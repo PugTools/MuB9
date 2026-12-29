@@ -1,0 +1,112 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "MU B9 - servidor de teste Windows e endereco estatico com acesso individual. SQL Server e portal permanecem locais.",
+  "Metadata": {
+    "AWSToolsMetrics": {
+      "AWSAgentToolkit": "aws-cloudformation@3"
+    }
+  },
+  "Parameters": {
+    "Admin": {
+      "Type": "String",
+      "AllowedPattern": "^(?:[1-9]|[1-9][0-9]|1[0-9]{2}|2[01][0-9]|22[0-3])(?:\\.(?:0|[1-9][0-9]?|1[0-9]{2}|2[0-4][0-9]|25[0-5])){3}/32$",
+      "Description": "Um IPv4 administrativo com mascara /32"
+    }
+  },
+  "Rules": {
+    "Ohio": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Equals": [
+              {
+                "Ref": "AWS::Region"
+              },
+              "us-east-2"
+            ]
+          },
+          "AssertDescription": "Usar somente a regiao do projeto mu-b9."
+        }
+      ]
+    }
+  },
+  "Resources": {
+    "Mundo": {
+      "Type": "AWS::Lightsail::Instance",
+      "DeletionPolicy": "RetainExceptOnCreate",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Processos graficos do MU e SQL Express no mesmo Windows.",
+          "must": "Preservar os dados. RDP exclusivo do administrador. Sem SQL, HTTP ou IPv6 publico de entrada."
+        }
+      },
+      "Properties": {
+        "InstanceName": {
+          "Fn::Sub": "${AWS::StackName}-jogo"
+        },
+        "AvailabilityZone": "us-east-2a",
+        "BlueprintId": "windows_server_2022",
+        "BundleId": "large_win_3_0",
+        "Tags": [
+          {
+            "Key": "Projeto",
+            "Value": "MU-B9"
+          }
+        ],
+        "Networking": {
+          "Ports": [
+            {
+              "FromPort": 3389,
+              "ToPort": 3389,
+              "Protocol": "tcp",
+              "AccessDirection": "inbound",
+              "AccessType": "Public",
+              "Cidrs": [
+                {
+                  "Ref": "Admin"
+                }
+              ],
+              "Ipv6Cidrs": []
+            }
+          ]
+        },
+        "UserData": "<powershell>\n$ErrorActionPreference = 'Stop'\n$ProgressPreference = 'SilentlyContinue'\n[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12\n$base = 'C:\\ProgramData\\MuB9-Deploy'\nNew-Item -ItemType Directory -Path $base -ErrorAction Stop | Out-Null\nSet-Content -LiteralPath \"$base\\origem.txt\" -Value 'MU-B9-WIN2022-OHIO' -Encoding Ascii\n$path = \"$base\\SQLEXPR_x64_ENU.exe\"\nInvoke-WebRequest -UseBasicParsing -Uri 'https://download.microsoft.com/download/3/8/d/38de7036-2433-4207-8eae-06e247e17b25/SQLEXPR_x64_ENU.exe' -OutFile $path -TimeoutSec 600\n$sig = Get-AuthenticodeSignature -LiteralPath $path\nif($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch '^CN=Microsoft Corporation,'){throw 'Microsoft signature required'}\nSet-Content -LiteralPath \"$base\\sql-ready.txt\" -Value (Get-FileHash -LiteralPath $path).Hash -Encoding Ascii\n</powershell>"
+      }
+    },
+    "Endereco": {
+      "Type": "AWS::Lightsail::StaticIp",
+      "DeletionPolicy": "RetainExceptOnCreate",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "O cliente exige um IPv4 estavel.",
+          "must": "Preservar o endereco associado para manter os clientes do jogo."
+        }
+      },
+      "Properties": {
+        "AttachedTo": {
+          "Ref": "Mundo"
+        },
+        "StaticIpName": {
+          "Fn::Sub": "${AWS::StackName}-ipv4"
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "IPv4": {
+      "Value": {
+        "Fn::GetAtt": [
+          "Endereco",
+          "IpAddress"
+        ]
+      }
+    },
+    "Servidor": {
+      "Value": {
+        "Ref": "Mundo"
+      }
+    }
+  }
+}

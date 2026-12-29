@@ -527,7 +527,9 @@ function character(c,classes,r,rates) {
   const total=Number(c.nivel)+Number(c.master);
   return card(c.nome,html`<div class="kicker">${className(classes,c.classe)} · Código ${c.classe}</div>
     ${line('Nível normal / mestre',n(c.nivel)+' / '+n(c.master))}${line('Resets',n(c.resets))}${line('Pontos livres',n(c.pontos))}
-    ${line('Zen',n(c.zen))}${line('Ruud',n(c.ruud))}${line('Guilda',c.guilda || 'Sem guilda')}${line('Registros Gremory',n(c.gremory))}${attrTable(c)}${characterPlan(c,r,rates)}
+    ${line('Zen',n(c.zen))}${line('Ruud',n(c.ruud))}${line('Guilda',c.guilda || 'Sem guilda')}${line('Registros Gremory',n(c.gremory))}${attrTable(c)}
+    ${link('planejar/personagem-'+c.ficha,'Distribuir pontos','btn')}
+    ${characterPlan(c,r,rates)}
     ${family&&total>=1&&total<=1700?link('missoes/'+family.codigo+'-'+total,'Missões para esta classe e nível'):''}`);
 }
 function horaVip(s) {
@@ -570,7 +572,7 @@ function panel(user,classes,settings,config) {
       ${line('Treino desconectado',farmEnabled(rates)?n(rates.farmLimite)+' min · '+n(rates.farmZen)+' Zen':'Desativado ou a confirmar')}`):''}
     ${nav({taxas:'Taxas por categoria',reset:'Planejar resets',comandos:'Comandos',eventos:'Ver agenda',atlas:'Locais de treino'})}
     <h2>Personagens</h2>${user.personagens.length?grid(user.personagens.map(c=>character(c,classes,config?.reset,rates))):muted('Crie seu primeiro personagem no jogo.')}
-    ${note('Dados salvos pelo jogo. Enquanto você joga, o saldo e os atributos podem mudar antes da próxima gravação. O painel apenas consulta esses valores.')}
+    ${note('Dados salvos pelo jogo. Enquanto você joga, o saldo e os atributos podem mudar antes da próxima gravação. Para distribuir pontos pelo painel, desconecte a conta do jogo e aguarde dois minutos.')}
     ${detail('Quais dados ainda não aparecem aqui?',muted('O baú do jogo é separado do banco de Zen proposto. Banco de joias, extrato de compras, indicações e mercado ainda não estão integrados. Os registros do Gremory indicam entradas salvas e podem incluir recompensas já retiradas ou vencidas.'))}
     ${detail('Segurança da conta',html`<p>Use uma senha exclusiva. Nunca envie a senha ou o código de acesso por chamado. Encerre sua sessão ao sair. Em manutenção, você pode ${link('senha','alterar a senha')}. A recuperação por e-mail está indisponível.</p>`)}`);
 }
@@ -944,6 +946,24 @@ function commandActive(c,t) {
   if(c.comando==='/offattack')return !!t?.game?.some(farmEnabled);
   return c.ativo;
 }
+function pointCopyB9(cmd){
+  return html`<div data-atributo="${cmd}">
+    <label>Pontos para distribuir <input aria-label="Pontos para ${cmd}" type="number" inputmode="numeric" min="1" max="65000" step="1" value="1" required></label>
+    <p data-custo>1 ponto · 10.010 Zen</p>
+    <div class="split"><code>${cmd} 1</code><button class="outline" type="button" data-copy="${cmd} 1">Copiar comando</button></div>
+    <small>Cole no chat normal do jogo e pressione Enter. A distribuição é imediata.</small></div>`;
+}
+main.addEventListener('input',event=>{
+  const box=event.target.closest('[data-atributo]');
+  if(!box)return;
+  const value=event.target.value,qty=Number(value),ok=/^[1-9][0-9]{0,4}$/.test(value)&&qty<=65000;
+  const text=ok?box.dataset.atributo+' '+value:'';
+  box.querySelector('[data-custo]').textContent=ok?qty.toLocaleString('pt-BR')+(qty===1?' ponto':' pontos')+' · '+(10000+10*qty).toLocaleString('pt-BR')+' Zen':'Use um número inteiro de 1 a 65.000.';
+  box.querySelector('code').textContent=text;
+  const button=box.querySelector('button');
+  button.disabled=!ok;
+  button.dataset.copy=text;
+});
 function commandBlock(c,settings) {
   const reset=c.comando.toLowerCase()==='/reset',farm=c.comando==='/offattack';
   const rows=(settings?.game||[]).filter(r=>r.al!==1);
@@ -958,7 +978,7 @@ function commandBlock(c,settings) {
     ${reset?link('reset','Conferir custo, pontos e nível por conta'):farm?link('taxas','Conferir ativação, custo e limite de treino por conta'):html`${line('Custo',friendly(c.custo))}${line('Disponibilidade',c.vip)}
       <p class="stacked">${friendly(c.requisitos)}</p>${muted(friendly(c.restricoes))}`}
     ${line('Intervalo',c.cooldown||'A confirmar')}${muted(state)}
-    ${canCopy && c.exemplo ?html`<div class="split"><code>${c.exemplo}</code><button class="outline" data-copy="${c.exemplo}">Copiar exemplo</button></div>`:''}</article>`;
+    ${canCopy && /^\/(?:add(?:str|agi|vit|ene|cmd)|[favec])$/.test(c.comando)?pointCopyB9(c.comando):canCopy && c.exemplo ?html`<div class="split"><code>${c.exemplo}</code><button class="outline" data-copy="${c.exemplo}">Copiar exemplo</button></div>`:''}</article>`;
 }
 async function quests(ctx) {
   const [rows,classes]=await Promise.all([get('missoes'),get('classes')]);
@@ -997,7 +1017,10 @@ async function commands(ctx) {
   ctx.mount=()=>paginate(q=>all.filter(c=>norm([commandLabel(c.comando),c.comando,c.categoria,c.sintaxe,c.descricao,c.requisitos,friendly(c.requisitos)].join(' ')).includes(q) &&
     (!$('#cat').value || c.categoria===$('#cat').value) && (!$('#active').value || String(active(c))===$('#active').value)),
     rows=>grid(rows.map(c=>commandBlock(c,t))),12);
-  return page('Comandos',html`${guideNav('comandos')}${listControls('Pesquisar comando ou ação',[
+  return page('Comandos',html`${guideNav('comandos')}
+    ${card('Distribuir pontos',html`<p>Para usar /addstr e os demais comandos de atributo no site, escolha o personagem em Distribuir pontos e abra a prévia. Aplique com a conta desconectada. Dentro do jogo, use o chat normal. Consulte <code>/pontos</code> antes de gastar Zen.</p>
+    <div class="row">${link('planejar','Distribuir pelo painel','btn')}<button class="outline" type="button" data-copy="/pontos">Copiar /pontos</button></div>
+    ${muted('Se o comando aparecer como mensagem, confira a ficha antes de repetir. Não compartilhe dados da conta pelo chat.')}`)}${listControls('Pesquisar comando ou ação',[
     select('cat','Categoria',[['','Todas'],...unique(all.map(c=>c.categoria))]),
     select('active','Disponibilidade',[['','Todos'],['true','Configurados'],['false','Inativos ou a confirmar']])])}`,
     'Use a instrução original após a barra. Confira sua categoria e o custo antes de colar o exemplo no jogo.');
@@ -1486,7 +1509,7 @@ main.addEventListener('click',async event=>{
   if(btn.hasAttribute('data-refresh')) return navigate();
   if(btn.hasAttribute('data-copy')) {
     try { await navigator.clipboard.writeText(btn.dataset.copy); toast('Copiado.'); }
-    catch { toast('Selecione o texto e use Ctrl+C.'); }
+    catch { window.prompt('Copie e cole no chat normal do jogo',btn.dataset.copy); }
   }
   if(btn.hasAttribute('data-logout')) {
     btn.disabled=true;

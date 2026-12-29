@@ -76,7 +76,7 @@ end
 local function servico(index,code,arg)
     if distribuindo[index] then return end
     local agora=GetTickCount()
-    if ultimaAcao[index] and (agora-ultimaAcao[index])%4294967296<1000 then return end
+    if ultimaAcao[index] and (agora-ultimaAcao[index])%4294967296<1000 then return enviar(index,"Aguarde 1 segundo e tente novamente.") end
     ultimaAcao[index]=agora
     distribuindo[index]=true
     local tipo=code==8 and "/pkclear" or "/autostat"

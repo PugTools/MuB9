@@ -1,0 +1,50 @@
+# Referências de MU Online e decisões para o servidor Hard
+
+Consulta de 17 de dezembro de 2026. **TESTADO** para leitura pública de 20 das 21 páginas solicitadas. A página de informações do MU Vision permaneceu inacessível em duas tentativas. O quadro usa a página de comunidade como referência separada. A leitura abrangeu apenas o conteúdo público disponível. Não houve login, download de arquivos de terceiros ou teste de mecânicas nos servidores citados.
+
+Os valores válidos para o jogo em execução vêm dos arquivos da instalação. As metas de [PROJETO_MASTER.md](PROJETO_MASTER.md) e [regras.json](../Hard/regras.json) orientam a homologação. As comparações abaixo servem para decidir o que mostrar ao jogador e como testar cada mudança. Outras Seasons fornecem ideias de organização e de experiência de uso. Nenhum binário, parâmetro, arte ou código foi transplantado.
+
+## O que a edição instalada permite
+
+A [descrição do MUDevs FREE 20.2-3](https://mudevs.com/en/free-mu-online-server-files-season-20/) apresenta o mecanismo Lua do servidor, o MuEditor e o limite de 100 conexões por GameServer. O fornecedor reserva Lua no cliente, proteção antitrapaça do servidor e joias e itens personalizados para outras edições. A [matriz de compatibilidade Lua](https://www.mudevs.com/luadoc/getting-started/version-compatibility/) distingue as funções dos ambientes de servidor, cliente e simulação.
+
+Antes de ligar uma automação, confira o contrato em `Data/Scripts/Server_LuaAPI_Documentation.md` e valide a função na build instalada. Uma simulação que passa em Lua ou C# deixa em aberto a gravação pelo emulador, o resultado exibido no cliente e a reconexão. O limite de contas por processo também difere do limite de monstros mostrado na janela.
+
+## Referências oficiais da WEBZEN
+
+| Fonte e observação | Aplicação local |
+|---|---|
+| [Portal oficial](https://muonline.webzen.com/) separa avisos, guias e classificações gerais e por evento. | Exibir uma janela de manutenção com horário, escopo e término. Identificar a modalidade de cada ranking e informar quando a consulta falhar. |
+| [Guia geral](https://muonline.webzen.com/pt/gameinfo/guide/total) divide o conteúdo por assuntos, incluindo quests, itens e aprimoramento. Parte da navegação consultada estava em inglês. | Ligar a página de classe aos itens, às missões e aos mapas correspondentes em português. Preservar a identificação original para busca no cliente. |
+| [Season 20-1, guia 369](https://muonline.webzen.com/gameinfo/en/guide/detail/369) descreve a apresentação da guilda e o filtro de nível no recrutamento. | Se o recrutamento for integrado, separar apresentação pública, requisitos de entrada e decisões privadas do líder. Revalidar nível e vaga quando o líder aprovar o pedido. |
+| [Season 20-2, guia 386](https://muonline.webzen.com/en/gameinfo/guide/detail/386) documenta o histórico de perdas de experiência por morte e a recuperação. | Antes de oferecer essa ação, verificar se o cliente e o servidor reconhecem a mesma perda. Exigir que cada registro só possa ser recuperado uma vez. |
+| [Season 20-2 Part 3](https://muonline.webzen.com/en/events/season20-2part3) destaca o guardião Tauros, a recuperação de EXP e campanhas com datas delimitadas. | Separar as funções da versão das campanhas já encerradas. Verificar receita e custo na instalação antes de divulgar. As datas dessa página não compõem a agenda local. |
+| [Quest da quinta classe](https://muonline.webzen.com/en/gameinfo/guide/detail/338) apresenta Eunice em Devias e o requisito de nível 1.200. | Testar um personagem elegível e outro um nível abaixo, conferindo também a classe anterior, a sequência das missões e o progresso após reconexão. O teto local é 1.700 conforme [PROGRESSAO.md](PROGRESSAO.md). |
+
+## Portais, servidores e guias privados
+
+| Referência | Oportunidade e limite |
+|---|---|
+| [MU Phoenix](https://muphoenix.com.br/) reúne acesso à conta, cliente, situação do servidor e próximo evento. | Mostrar logo no início os caminhos para cadastro e download, a edição compatível e o estado do servidor. Usar o rótulo de evento previsto quando faltar confirmação de início. |
+| [MEGAMU](https://megamu.net/) publica classificações por período, eventos próprios e objetivos ligados à progressão. | Separar recordes diários dos acumulados. Uma classificação diária exige recortes de tempo preservados. Um contador vitalício sozinho não permite reconstruí-la. |
+| [MU International](https://mu-international.com/) apresenta mapas com requisitos de entrada, custo de viagem e um guia de combinações. | Na busca por mapa, destacar nível e Zen. Na Chaos Machine, mostrar materiais, chance e custo conhecidos. Deixar sem estimativa qualquer resultado que dependa de uma fórmula indisponível. |
+| [Wiki MU Next](https://wiki.munext.online/pt/) informa que gera tabelas a partir de configurações e trata reset e Grand Reset como progressões distintas. | Gerar os catálogos do portal com data e rastrear os arquivos de origem. O perfil Hard prevê 500 pontos por reset no nível máximo, custo progressivo e Grand Reset desligado. |
+| [MU GAME Hard](https://www.hard.mugame.net/info.html) apresenta recompensas de caixas, horários, joias e uma moeda obtida em eventos. | Identificar a origem de cada prêmio e distinguir Zen, GP e joias. Medir o volume criado em eventos e o custo de retirar recursos de circulação. |
+| [ElyndorMU](https://elyndormu.com/commands.php) discrimina XP normal, Master, ajustes por reset e benefícios VIP. | Informar a etapa e a unidade em cada taxa. Evitar que a taxa de progressão seja aplicada por engano a Zen e a itens raros. |
+| [MU Realm](https://murealm.com/) documenta exceções ao treino offline em mapas de evento. | Incluir no guia de treino os mapas permitidos e o comportamento ao entrar em uma área restrita. Testar queda e retorno com cobrança única. |
+| [MU Skynet, atalhos](https://skynet-mu.net/pt/wiki/keys-and-commands) diferencia atalhos e comandos por ambiente e usa um cliente próprio. | Catalogar apenas comandos com origem identificada e distinguir os aprovados no cliente dos que só foram lidos em configuração. |
+| [Zenaria](https://zenaria.ru/en/guide) permite trocar de mundo e indica quais páginas dependem da seleção. | Exibir o ambiente e a data dos dados nas consultas de conta, economia e ranking para evitar confusão entre laboratório e servidor ativo. |
+| [Brasil MU](https://brasilmuonline.com.br/guia-do-jogo/) agrupa informações de taxas, Castle Siege, eventos, comandos e indicação. | Vincular os horários às respectivas regras de acesso. Ao avaliar indicações, impedir que uma única conta reivindique repetidamente a mesma recompensa. |
+| [MU Cloud](https://mucloud.com.br/) destaca notícias, programação de eventos e mercado. | Publicar uma mensagem datada ao alterar a agenda e registrar qual versão estava em vigor na hora da premiação. |
+| [MU Vision, informações](https://muvision.online/info) **BLOQUEADO** para leitura. A [comunidade acessível](https://muvision.online/comunidade) tem seções de recrutamento e negociação. | Distinguir anúncio de venda de transferência efetiva e restringir as ofertas aos tipos autorizados. Sem atribuir taxas, capacidade ou versão à página inacessível. |
+| [Arcanis](https://arcanisonline.com/guias/comandos) reúne atributos, joias, treinamento e comandos com requisito de plano. | Para cada comando, mostrar sintaxe, pré-requisito e custo antes da confirmação. Verificar o saldo novamente no servidor. |
+| [MasterMu](https://mastermu.com.br/vip-vantagens.html) compara benefícios por nível VIP e por origem da experiência. | Comparar os planos por benefício e separar metas de homologação do que o emulador aplica hoje. Testar também o retorno ao Free depois de expirar. |
+| [Guía MU Online](https://guiamuonline.net/) relaciona busca por mapas, criaturas, itens e classes. | Usar o identificador da criatura para ligar mapa, bestiário e locais públicos de treino. Na Arena, o atlas omite coordenadas individuais dos chefes. |
+
+## Decisões que exigem ensaios antes da ativação
+
+- **Banco de moedas e joias.** O [guia de baú e joias do MU Skynet](https://skynet-mu.net/pt/wiki/vault-and-jewel-bank) distingue saldo por conta e itens avulsos ou em pacotes. Compare os saldos antes e depois de depositar, sacar e trocar de personagem. Um saque sem espaço deve preservar o saldo. Ver [banco de Zen](BANCO_ZEN.md) e [banco de joias](BANCO_JOIAS.md).
+- **Mercado.** O [leilão do MU Skynet](https://skynet-mu.net/pt/wiki/auction) apresenta compra imediata, lance e prazo. Para o Hard, a simulação usa Zen com 3% no mercado e 5% no leilão. Teste dois compradores simultâneos, uma única entrega e devolução após expiração. A transferência de itens reais segue condicionada à [custódia nativa](MARKETPLACE.md).
+- **Missões, conquistas e recompensas.** A [temporada do MU Skynet](https://skynet-mu.net/pt/news/2026-10-27-season-1-has-begun) descreve progresso conjunto por conta. O [guia de prêmios diários](https://skynet-mu.net/pt/wiki/daily-rewards) trata a falta de espaço no inventário. Defina o titular e o ciclo do objetivo. Repetir uma notificação após uma queda deve resultar em um único crédito. Priorize [missões](MISSOES.md) e [conquistas](CONQUISTAS.md) com progresso verificável.
+- **Economia e VIP.** Em homologação, a faixa de XP vai de 10x no Free a 320x no Diamante e o Zen fica entre 1x e 1,5x. O efeito real do drop requer amostragem por categoria. Compare quantidade por hora, tentativas e chance de cada item raro, inclusive durante eventos. Confira a [capacidade de planos](SISTEMA_VIP.md) antes de oferecer benefícios.
+- **Infraestrutura.** A navegação pública dos sites não revela a capacidade de suas máquinas, os mecanismos de persistência nem as políticas internas de proteção. Para decidir sobre hospedagem, meça carga, espaço, processos e sessões no ambiente próprio. O [monitor local](INFRAESTRUTURA.md) e o registro de entrada no jogo cobrem etapas diferentes da validação. As referências externas não autorizam publicação do servidor ou abertura de portas.

@@ -1,0 +1,131 @@
+/* Complemento público do formulário do PortalLocal. */
+:root {
+  --gold: #f3ca86;
+  --text: #fff1d9;
+  --muted: #b6c4d7;
+  background: #080d16;
+}
+body {
+  min-height: 100svh;
+  padding: clamp(16px, 3vh, 54px) 3vw;
+  background:
+    radial-gradient(ellipse at 22% 24%, #20436a66, transparent 55%),
+    radial-gradient(ellipse at 76% 80%, #182a4855, transparent 53%),
+    #080d16;
+}
+main {
+  width: min(100%, 1060px);
+  grid-template-columns: minmax(0, 1.03fr) minmax(0, 1fr);
+  background: #0d1624;
+  border: 1px solid #9b794a99;
+  border-radius: 10px;
+  box-shadow: 0 26px 90px #020510aa, 0 0 50px #24548720;
+}
+aside {
+  min-width: 0;
+  background: #081521;
+  border-right: 1px solid #94734287;
+}
+.art img {
+  width: 100%;
+  height: 100%;
+  transform: none;
+  object-fit: cover;
+  object-position: 51% 22%;
+}
+aside::before {
+  background: linear-gradient(0deg, #050c16 2%, #06101ff5 10%, #091223ba 26%, transparent 55%);
+}
+aside::after {
+  border-color: #fad28a5e;
+  background:
+    linear-gradient(#f7ce83 0 0) top left / 36px 1px no-repeat,
+    linear-gradient(#f7ce83 0 0) top left / 1px 36px no-repeat,
+    linear-gradient(#f7ce83 0 0) bottom right / 36px 1px no-repeat,
+    linear-gradient(#f7ce83 0 0) bottom right / 1px 36px no-repeat;
+}
+.legend { padding: 40px 24px 48px; }
+.season { font-size: 12px; letter-spacing: .31em; }
+h1, h2 { font-family: "Times New Roman", Georgia, serif; }
+h1 { font-size: clamp(64px, 7vw, 92px); line-height: 1; letter-spacing: -.045em; }
+h1 i { font-style: normal; }
+.ornament { margin-bottom: 16px; }
+.status { flex-wrap: wrap; gap: 6px 20px; color: #ebf1fa; }
+.status .up::before { background: #73e6c5; box-shadow: 0 0 9px #52e6ce88; }
+
+section {
+  min-width: 0;
+  background: radial-gradient(ellipse at 10% 0%, #1c3049a1, transparent 60%), #0f1927;
+  padding: 26px clamp(26px, 4vw, 54px) 18px;
+}
+.line { gap: 12px; letter-spacing: .17em; }
+.local { font: 500 14px "Segoe UI", sans-serif; letter-spacing: 0; white-space: nowrap; }
+h2 { font-size: clamp(36px, 3.2vw, 46px); margin: 14px 0 4px; letter-spacing: -.025em; }
+p { margin-bottom: 15px; }
+a, .link { color: var(--gold); text-decoration: none; text-underline-offset: 4px; }
+a:not(.primary):hover, .link:hover { color: #ffe8bc; text-decoration: underline; }
+.local a, .bottom a, .b9-signin a { display: inline-flex; align-items: center; min-height: 36px; }
+.local a { color: #e1eaf7; }
+label { color: #e2e8f1; margin: 11px 0 5px; }
+input {
+  font-size: 16px;
+  color: #f3f8ff;
+  background: #080f1b;
+  border-color: #41526b;
+  border-radius: 5px;
+  box-shadow: inset 0 2px 6px #03081055;
+}
+input::placeholder { color: #96a7bc; opacity: 1; }
+input:hover { border-color: #7b8ba2; }
+input:focus { background: #091524; border-color: var(--gold); }
+:is(a, button, input):focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+#reveal { color: #b8cbe0; }
+#reveal:hover, #reveal[aria-pressed="true"] { color: var(--gold); }
+.hint { margin: 13px 0 16px; color: #c0cde0; }
+#error:not(:empty) {
+  padding: 10px 12px;
+  border-left: 2px solid #ff9c8e;
+  color: #ffccbb;
+  background: #46232a88;
+}
+.primary {
+  border: 1px solid #f6cf8e;
+  color: #261603;
+  background: linear-gradient(165deg, #ffe4aa, #dfa252);
+  box-shadow: inset 0 1px #fff3c3, 0 4px 16px #0003;
+}
+.primary:active { filter: brightness(.96); }
+.b9-signin { margin: 10px 0 0; text-align: center; }
+.link { min-height: 36px; margin: 0 auto 12px; color: #c7d4e6; }
+.bottom { padding-top: 9px; gap: 8px 16px; flex-wrap: wrap; font-size: 14px; border-color: #44536988; }
+#guide { padding: 18px 0; }
+#guide li { color: #dce6f3; }
+#guide li a { text-decoration: underline; }
+.b9-ready { margin: 18px 0 8px; }
+
+@media (max-width: 760px) {
+  body { padding: 0; align-items: start; background: #0f1927; }
+  main { max-width: 560px; border: none; border-radius: 0; }
+  aside {
+    min-height: clamp(150px, 41vw, 198px);
+    border: 0;
+    border-bottom: 1px solid #a8865559;
+  }
+  .art { left: 28%; }
+  .art img { object-position: 50% 10%; }
+  aside::before {
+    background:
+      linear-gradient(0deg, #081320 0%, #081320da 15%, transparent 47%),
+      linear-gradient(90deg, #081520 29%, #081520ba 39%, transparent 61%);
+  }
+  .legend { padding: 20px 6vw 16px; text-align: left; }
+  .season { font-size: 10px; letter-spacing: .18em; }
+  h1 { font-size: clamp(42px, 11vw, 61px); margin: 3px 0 22px; }
+  .status { justify-content: flex-start; font-size: 12px; gap: 4px 14px; }
+  section { padding: 12px clamp(19px, 6vw, 36px) 18px; }
+  h2 { font-size: 34px; margin-top: 5px; }
+  .hint { margin: 11px 0 14px; }
+  .line { font-size: 10px; letter-spacing: .13em; }
+  .bottom a, .b9-signin a, .link { min-height: 40px; }
+  #guide { padding-top: 6px; }
+}

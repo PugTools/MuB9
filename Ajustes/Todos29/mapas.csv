@@ -1,0 +1,63 @@
+﻿Mapa;Nome;Spots;Antes;Depois;Adicionais
+0;Lorencia;32;554;586;32
+1;Dungeon;7;290;304;14
+2;Devias;32;544;576;32
+3;Noria;32;664;696;32
+4;Losttower;7;477;491;14
+6;Arena;11;2018;2029;11
+7;Atlans 1~3;7;372;386;14
+8;Tarkan 1~2;7;326;340;14
+10;Icarus;7;115;129;14
+24;Kalima 1;3;79;85;6
+25;Kalima 2;3;79;85;6
+26;Kalima 3;3;79;85;6
+27;Kalima 4;3;79;85;6
+28;Kalima 5;3;79;85;6
+29;Kalima 6;3;85;91;6
+31;Land of Trial;3;221;227;6
+33;Aida 1~2;7;286;300;14
+34;Crywolf (First Zone);3;192;198;6
+36;Kalima 7;3;85;91;6
+37;Kanturu 1 2 3;7;247;261;14
+38;Kanturu Relics;7;125;139;14
+41;BalgassBarracks;3;46;52;6
+42;BalgassRefuge;1;15;17;2
+51;Elbeland 1~3;32;507;539;32
+56;SwampOfCalmness;7;317;331;14
+57;Raklion;3;138;144;6
+63;Vulcanus;3;283;289;6
+80;Karutan 1;7;158;172;14
+81;Karutan 2;7;168;182;14
+91;Acheron1;7;267;281;14
+95;Debenter 1;3;138;144;6
+100;UrkMontain1;3;229;235;6
+110;Nars;3;144;150;6
+112;Ferea;3;380;386;6
+113;NixieLake;3;353;359;6
+116;DeepDungeon 1;3;358;364;6
+117;DeepDungeon 2;3;315;321;6
+118;DeepDungeon 3;2;342;346;4
+119;DeepDungeon 4;3;290;296;6
+120;DeepDungeon 5;3;655;661;6
+122;SwampOfDarkness;3;545;551;6
+123;KuberaMine 1;4;159;167;8
+124;KuberaMine 2;3;157;163;6
+125;KuberaMine 3;3;157;163;6
+126;KuberaMine 4;3;157;163;6
+127;KuberaMine 5;3;157;163;6
+128;AbyssOfAtlas 1;7;376;390;14
+129;AbyssOfAtlas 2;7;329;343;14
+130;AbyssOfAtlas 3;7;469;483;14
+131;ScorchedCanyon;7;447;461;14
+132;Crimson Icarus;7;372;386;14
+133;Arenil Temple;3;618;624;6
+134;Gray Aida;7;199;213;14
+135;Old Kethotun;7;316;330;14
+136;Burning Kethotun;7;335;349;14
+137;Kanturu Undergrounds;3;424;430;6
+138;Ignis Volcano;7;242;256;14
+140;Bloody Tarkan;7;284;298;14
+141;Tormenta Island;3;326;332;6
+142;Twister Karutan;3;328;334;6
+143;Kardamahal Underground Temple;3;402;408;6
+144;Swamp of Doom;7;159;173;14

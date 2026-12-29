@@ -1,0 +1,49 @@
+﻿Mapa;Cidade;X;Y;Monstro;Passos;Mobs
+0;Lorencia;195;131;Spider;47;8
+0;Lorencia;144;173;Lich;47;8
+0;Lorencia;158;87;Budge Dragon;54;8
+0;Lorencia;120;171;Lich;49;8
+0;Lorencia;174;149;Spider;56;8
+0;Lorencia;130;192;Lich;60;8
+0;Lorencia;176;92;Spider;59;8
+0;Lorencia;195;143;Spider;59;8
+0;Lorencia;144;185;Lich;59;8
+2;Devias;69;168;Ice Monster;10;8
+2;Devias;217;217;Elite Yeti;17;8
+2;Devias;37;19;Ice Monster;15;8
+2;Devias;236;81;Worm;49;8
+2;Devias;65;207;Ice Monster;32;8
+2;Devias;225;175;Worm;52;8
+2;Devias;157;39;Ice Monster;40;8
+2;Devias;21;191;Elite Yeti;58;8
+2;Devias;106;178;Ice Monster;34;8
+2;Devias;38;52;Elite Yeti;54;8
+2;Devias;45;185;Elite Yeti;30;8
+2;Devias;225;202;Worm;25;8
+2;Devias;72;132;Ice Monster;46;8
+2;Devias;73;32;Ice Monster;51;8
+3;Noria;152;103;Spider;30;8
+3;Noria;161;144;Spider;37;8
+3;Noria;165;61;Goblin;54;8
+3;Noria;125;114;Goblin;46;8
+3;Noria;146;125;Spider;33;8
+3;Noria;137;113;Goblin;35;8
+3;Noria;165;73;Spider;42;8
+3;Noria;134;133;Goblin;53;8
+3;Noria;146;137;Spider;45;8
+3;Noria;173;141;Spider;46;8
+3;Noria;125;102;Goblin;58;8
+3;Noria;168;156;Spider;56;8
+51;Elbeland 1~3;191;138;Totem Golem;10;8
+51;Elbeland 1~3;102;45;Cursed Lich;12;8
+51;Elbeland 1~3;62;60;Werewolf;40;8
+51;Elbeland 1~3;113;96;Polluted Butterfly;52;8
+51;Elbeland 1~3;179;182;Totem Golem;44;8
+51;Elbeland 1~3;162;121;Hideous Rabbit;56;8
+51;Elbeland 1~3;89;50;Werewolf;15;8
+51;Elbeland 1~3;197;167;Totem Golem;21;8
+51;Elbeland 1~3;104;26;Cursed Lich;33;8
+51;Elbeland 1~3;74;56;Werewolf;25;8
+51;Elbeland 1~3;125;34;Cursed Lich;46;8
+51;Elbeland 1~3;207;120;Totem Golem;42;8
+51;Elbeland 1~3;83;20;Cursed Lich;51;8

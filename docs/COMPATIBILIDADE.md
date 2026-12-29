@@ -1,0 +1,59 @@
+# Matriz de compatibilidade do MU B9
+
+## Adendo de 20/12/2026
+
+A [posição atual por seção](ENTREGA_HARD.md) complementa a matriz histórica. Estão IMPLEMENTADOS em código o planejamento de atributos, o catálogo por vendedor, o código de indicação com vínculo local, o painel de progressão, os saldos de baús, o monitor administrativo, os avisos suplementares de eventos e a gestão das sessões. A confirmação em execução está PENDENTE. Permanecem BLOQUEADAS as mutações financeiras, de inventário e de reset sem integração comprovada.
+
+## Matriz histórica
+
+Posição de 17/12/2026 para o [projeto master](PROJETO_MASTER.md), seções 4 a 50. **Real** significa os arquivos ou processos locais da Season 20.2-3. **Laboratório** inclui dados sintéticos, análise de arquivos, simulações e testes HTTP com cadastro em memória. A situação vale apenas para a operação indicada em cada coluna. Uma verificação de arquivo não demonstra que o cliente concluiu a ação.
+
+Os caminhos `Data/`, `DB/` e `GameServer*/` partem de `Server season 20.2-3`. Os outros caminhos partem da raiz do projeto. `Common.dat`, `Command.dat` e `Event.dat` abreviam os respectivos `GameServer*/DATA/GameServerInfo - …` dos dois servidores. Os detalhes de integração estão em [Arquitetura](ARQUITETURA.md).
+
+## Instalação, regras e economia
+
+|Seção e recurso|Fonte ou implementação|Laboratório ou leitura|Real e dependência para avançar|
+|---|---|---|---|
+|4 · Servidor, cliente, SQL e ferramentas|[Relatório local](../RELATORIO-MU-LOCAL.md), `Scripts/MU-Local.ps1`, `DB/`|TESTADO o diagnóstico de caminhos, portas e ODBC|TESTADO o funcionamento local dos sete processos. EventServer, CashShopServer e RankingServer separados não foram identificados no pacote. Acesso externo PENDENTE de infraestrutura autorizada.|
+|5 · Filosofia Hard|[regras.json](../Hard/regras.json), [VIP](SISTEMA_VIP.md), [reset](RESET.md)|IMPLEMENTADO o conjunto de regras de referência|EM DESENVOLVIMENTO o balanceamento. Medir a progressão, o Zen e a raridade com amostras reais antes de ativar. Pagamentos desativados.|
+|6 · Progressão, Master, Enhanced e quinta classe|[Progressão](PROGRESSAO.md), `Common.dat`, `Quest.xml`|TESTADO o teto de 400 + 400 + 900 e o marco de 1.200|IMPLEMENTADO o limite configurado de 1.700. PENDENTE completar as etapas, salvar e reconectar no cliente.|
+|7 · Quinze classes|[Classes](CLASSES.md), `Hard/Nucleo/classes.json`, tabelas de skills e itens|TESTADO o mapeamento e cálculo isolado|PENDENTE validar no jogo todas as evoluções, restrições, equipamento e combate.|
+|8 · Reset, pontos, custos e modo automático|[Reset](RESET.md), `Data/Util/ResetTable.txt`, `Command.dat`, `Hard/Nucleo/Progresso.lua`|TESTADO o modelo de 1.700, 500 pontos e 16 faixas de custo|BLOQUEADO o reset Hard até confirmar soma dos níveis e gravação única. Os resets gratuitos e automáticos estão desligados. O chat e [Meu reset](RESET_CONTA.md) projetam custo, níveis e pontos.|
+|9–10 · Atributos e chat geral|[Comandos](COMANDOS.md), LuaScript/B9Consultas.lua|IMPLEMENTADOS 15 comandos de consulta, cinco abreviações e cobrança de atributos. O catálogo tem 37 comandos.|PENDENTES sincronização no cliente, reconexão e revisão de comandos privilegiados antes da abertura.|
+|11 · VIP por conta|[VIP](SISTEMA_VIP.md), [perfil](../Hard/Vip/perfil.json), `MEMB_INFO`, `Hard/Transacoes/Vip.cs`|IMPLEMENTADOS os parâmetros de XP, baús, farm e consulta de Free, Ouro e Diamante. TESTADOS o ciclo simulado e o cálculo de prazo do operador.|AL1 reservada por decisão do projeto. PENDENTES concessão real, vencimento em sessão e medição dos efeitos. Compras desligadas.|
+|12 · Zen e serviços|[regras.json](../Hard/regras.json), `Hard/Economia/taxas.json`, `Data/Move/Move.txt`|TESTADOS os 24 [cenários de Zen](ECONOMIA.md) em laboratório. Calculadora de propostas disponível|PENDENTE medir fontes e consumo por mapa, hora e estágio. O painel só agrega saldos. Custos propostos dependem de uma cobrança única por ação.|
+|13–14 · Bancos, transferências e packs|[Zen](BANCO_ZEN.md), [joias](BANCO_JOIAS.md), `Hard/Transacoes/Motor.cs` e `Bens.cs`|TESTADO com saldos, seriais, limites e concorrência sintéticos|BLOQUEADO para os inventários reais. Exige confirmação do proprietário, capacidade e persistência atômica em mecanismo autorizado.|
+|15 · Drop e categorias|`Data/Item/MonsterDropManager/`, `Hard/Economia/Catalogo.cs`, `atlas.json`|TESTADO o cruzamento de tabelas com criaturas públicas e [12 simulações condicionais](DROP.md)|PENDENTE validar probabilidades, frequência, raridade e limites por categoria no jogo. O parâmetro de drop não prova a taxa final.|
+|16 · Chaos Machine| `Hard/Economia/chaos.json`, `Data/Item/`, taxas nos dois GS|TESTADO o catálogo de 2.921 registros. 2.735 informam taxa e 2.380 informam Zen. [Fórmula isolada](CHAOS_MACHINE.md) testada com dois tetos|BLOQUEADA a alteração dinâmica até confirmar limite, taxa exibida pelo cliente, consumo e resultado de cada receita.|
+
+## Eventos e sistemas de jogadores
+
+|Seção e recurso|Fonte ou implementação|Laboratório ou leitura|Real e dependência para avançar|
+|---|---|---|---|
+|17–18 · Agendador e semana|[Calendário semanal](EVENTOS_SEMANAIS.md), `Hard/Eventos/Agendador.cs`, `calendario.json`|TESTADO o agendador com conflitos, retomada e bônus|BLOQUEADA a aplicação de bônus no jogo até validar início, fim e restauração por adaptador nativo.|
+|19 · Eventos tradicionais|[Eventos nativos](EVENTOS_TRADICIONAIS.md), `Event.dat`, `Data/Event/`, `Hard/Eventos/agenda.json`|TESTADO o exportador de 22 tipos e 7.219 horários entre dezembro de 2026 e janeiro de 2027|IMPLEMENTADA a consulta das janelas previstas. PENDENTE verificar participantes, resultados e premiação por evento no jogo.|
+|20–21 · Personalizados e sazonais|[Customizados](EVENTOS_CUSTOMIZADOS.md), [anual](CALENDARIO_ANUAL.md)|TESTADO o calendário isolado. IMPLEMENTADOS modelos anuais inativos|BLOQUEADAS as ações personalizadas até comprovar sinais de participação, resultado e entrega. PENDENTES datas aprovadas das campanhas.|
+|22 · Missões e conquistas| `Data/MuQuest/MUQuest.xml`, `Hard/Eventos/Missoes.cs`, `Metas.cs`, `metas.json`|TESTADOS nove objetivos, 15 conquistas, 24 resgates e recuperação entre três processos de laboratório|BLOQUEADO o reconhecimento real das novas metas até garantir origem, persistência e confirmação dos eventos por conta.|
+|23 · Passe mensal|[Passe](CALENDARIO_ANUAL.md), `Data/Event/BattlePass/BattlePass.xml`|TESTADA a estrutura do candidato de 2027, com trilhas desativadas|BLOQUEADA a ativação. A última janela instalada é de 2025. Confirmar histórico, expiração, exibição e retirada única.|
+|24–25 · GP, moedas e prêmios|[Recompensas](RECOMPENSAS.md), `CashShopData`, `GremoryCase`, `Hard/Transacoes/Recompensas.cs`|TESTADO crédito por atividade simulada, ofertas e resgate com prevenção de repetição|BLOQUEADA a entrega real até comprovar a origem da atividade, identidade e confirmação de entrega pelo servidor.|
+|26 · Guildas e competições|[Guildas](GUILDS.md), `Hard/Transacoes/Guildas.cs`, tabelas de Guild e Siege|TESTADAS permissões e operações de guilda no modelo|IMPLEMENTADA a leitura de classificação. BLOQUEADAS as novas operações até validar vínculos, pontuações e custódia no jogo.|
+|27 · Indicação|[Recompensas](RECOMPENSAS.md), `Hard/Transacoes/limites.json`|TESTADOS vínculo, recusa de ciclos e elegibilidade|BLOQUEADA a concessão real sem verificação de pessoa, tempo ativo e reset.|
+|28 · Mercado e leilão|[Mercado](MARKETPLACE.md), `Hard/Transacoes/Bens.cs`|IMPLEMENTADO o [mural local](MERCADO_NATIVO.md). TESTADAS custódia, venda, lances e taxas em Zen simulado|BLOQUEADO o mercado transacional até garantir transferência indivisível entre o jogo e o módulo.|
+|29 · Rankings|[Rankings](RANKINGS.md), `Hard/Portal/Api.cs`|IMPLEMENTADAS 16 modalidades, família de classe e períodos nas quatro modalidades com datas.|PENDENTES chefes, conquistas, Battle Royale, riqueza e premiação.|
+
+## Portal e operação
+
+|Seção e recurso|Fonte ou implementação|Laboratório ou leitura|Real e dependência para avançar|
+|---|---|---|---|
+|30–31 · Portal e início|[Portal](PORTAL.md), `Hard/Portal/home.html`, `hard.js`, `hard.css`|TESTADO em duas larguras de tela|TESTADA a consulta local de status, totais SQL, ranking e agenda. PENDENTES confirmação de eventos ao vivo e destino de Discord.|
+|32 · Cadastro e autenticação| `PortalLocal/Contas.cs`, `index.html`, `Hard/Portal/Servidor.cs`, `Api.cs`|TESTADOS cadastro simulado, login, sessão e saída|IMPLEMENTADA a integração com o cadastro original. PENDENTE o ciclo completo com conta autorizada no portal novo. [Troca de senha](SENHA_CONTA.md) implementada em manutenção. Recuperação por e-mail indisponível.|
+|33 · Downloads| `Distribuicao/`, `Api.cs`, `#downloads`|TESTADOS a página e os dois downloads completos por HTTP com SHA-256|IMPLEMENTADO o acesso local ao cliente e patch com manifesto. PENDENTE acesso de outra residência.|
+|34–37 · Informação, classes, comandos e reset| `#taxas`, `#classes`, `#comandos`, `#reset`, catálogos em `Hard/`|TESTADA a navegação|IMPLEMENTADA a consulta local. As regras de homologação permanecem separadas dos parâmetros ativos.|
+|38–39 · Agenda e Wiki| `#eventos`, `#guia`, `Hard/Eventos/agenda.json`, `Hard/Dados/conteudo.xml`|TESTADOS filtros de navegação e publicação simulada|IMPLEMENTADAS visualização local e edição administrativa. Use Sincronizar-Hard após alterar a grade ou mantenha o monitor aberto.|
+|40 · Atlas, bestiário e spots|[Planta da Arena](PORTAL.md), `Ajustes/Arena/`, `Data/Monster/MonsterSetBase/`, `Data/Terrain/`|TESTADOS terreno, filtros, seleção e zoom da Arena|TESTADO o carregamento dos mapas 6, 122 e 142. Na partida de 17/12 iniciada às 09h56min43, [zero falhas nos três mapas](evidencias/mapas-20261217-100017162.json). PENDENTE conferir a experiência dentro do cliente.|
+|41–43 · Planos, conta e calculadoras| `#planos`, `#painel`, `#calculadoras`, `#chaos`, `Api.cs`|TESTADAS as páginas públicas e sessão simulada|IMPLEMENTADAS comparação de cinco planos, vigências, histórico e projeção de reset por personagem. PENDENTE conferir saldos e personagens com conta de teste autorizada. Sem compra ou mutação de personagens.|
+|44–45 · Notícias, suporte e administração|[Painel](PAINEL_ADMINISTRATIVO.md), `Scripts/Autorizar-Portal.ps1`|TESTADOS permissões, conteúdo, atendimento e histórico no ambiente isolado|IMPLEMENTADO acesso de operador temporário para conteúdo e respostas. PENDENTE validar edição real. Administração do jogo em leitura.|
+|46–47 · Economia e integração| `Api.cs`, `Hard/Economia/`, `Hard/Eventos/Exportar-Agenda.ps1`|TESTADAS consultas agregadas e exportação|IMPLEMENTADOS histórico de saldos, alertas de variação e atualização dos catálogos com o monitor aberto. PENDENTES fluxos detalhados e inflação.|
+|48 · Segurança| `Servidor.cs`, `Api.cs`, `Contas.cs`, `Hard/Transacoes/`, `Scripts/MU-Local.ps1`|TESTADOS recusa de pedidos e sessões inválidas, reenvios e concorrência sintética|IMPLEMENTADOS isolamento local e verificações de entrada. PENDENTE validar abusos de jogo, múltiplas contas e sinais autoritativos. BLOQUEADAS alterações internas de binários fechados sem suporte autorizado.|
+|49 · Infraestrutura|[Operação](INFRAESTRUTURA.md), `Scripts/Monitor-Hard.ps1`, `Backup-Hard.ps1`|TESTADOS leitura pontual e cenários do monitor|TESTADOS ZIP com hashes e verificação dos backups SQL. PENDENTE observar uma virada de dia em operação contínua. BLOQUEADA a restauração integral por decisão de não criar bancos.|
+|50 · Validação integrada| `Scripts/Testar-Portal.ps1`, `Hard/*/Testar*.ps1`, [capturas](evidencias/arena-1366.png)|TESTADOS componentes separados com evidências locais|PENDENTES teste integrado de progressão, reconexão, concorrência no servidor, validação das contas e carga em ambiente isolado autorizado.|

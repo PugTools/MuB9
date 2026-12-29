@@ -202,10 +202,10 @@ try {
     $list = Get-Content -LiteralPath (Join-Path $srv 'ConnectServer\ServerList.dat')
     $map = Get-Content -LiteralPath (Join-Path $srv 'Data\MapServerInfo.dat')
     $chatIP = Read-MuSetting 'EXDataServer\EXDataServer.ini' 'ChatServerAddress'
-    if (-not (Get-NetIPAddress -AddressFamily IPv4 -AddressState Preferred -IPAddress 'IP_LOCAL_DO_SERVIDOR' -ErrorAction SilentlyContinue)) {
+    if (-not (Get-NetIPAddress -AddressFamily IPv4 -AddressState Preferred -IPAddress '192.168.0.6' -ErrorAction SilentlyContinue)) {
         throw 'O IP anunciado aos jogadores nao pertence mais a este PC. Revise mu.devs, ServerList.dat, MapServerInfo.dat e EXDataServer.ini.'
     }
-    if ($chatIP -ne 'IP_LOCAL_DO_SERVIDOR') { throw 'ChatServerAddress difere do endereco local.' }
+    if ($chatIP -ne '192.168.0.6') { throw 'ChatServerAddress difere do endereco local.' }
     foreach ($link in @(
         'JoinServer,ConnectServerAddress','ConnectServer,JoinServerAddress',
         'ChatServer,ChatServerAddress','ChatServer,JoinServerAddress','ChatServer,DataServerAddress'
@@ -314,7 +314,7 @@ if ($Acao -eq 'Cliente' -or ($Acao -eq 'Jogar' -and (Test-MuManager))) {
     if (-not (Test-Path -LiteralPath $mainData -PathType Leaf)) { throw 'mu.devs ausente na pasta do cliente.' }
     $profileHash = (Get-FileHash -LiteralPath $mainData).Hash
     if ($profileHash -eq '66C798F769A86EEFDE273AE9E6CBC595E565DD45A1C3A722B78E3FEDEEB795A4') {
-        if (-not (Get-NetIPAddress -AddressFamily IPv4 -AddressState Preferred -IPAddress 'IP_LOCAL_DO_SERVIDOR' -ErrorAction SilentlyContinue)) {
+        if (-not (Get-NetIPAddress -AddressFamily IPv4 -AddressState Preferred -IPAddress '192.168.0.6' -ErrorAction SilentlyContinue)) {
             throw 'O IPv4 do mu.devs nao pertence mais a este PC. Reveja o IP local no gerador antes de jogar.'
         }
     } elseif (-not $MainLocalConfirmado -and $profileHash -ne '8FCF564B29845CAE5D9A857498315315F7BFE2A0FFAA4820FD356873885B1BC7') {

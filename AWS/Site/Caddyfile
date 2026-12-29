@@ -1,0 +1,90 @@
+{
+	admin off
+	persist_config off
+	default_sni 3.136.153.127
+	auto_https disable_redirects
+	storage file_system {
+		root C:/B9Web/var/certs
+	}
+	log {
+		output file C:/B9Web/var/caddy.log {
+			roll_size 5MiB
+			roll_keep 3
+		}
+		format json
+	}
+	servers {
+		protocols h1 h2
+		timeouts {
+			read_header 10s
+			read_body 25s
+			idle 45s
+		}
+		max_header_size 16KB
+	}
+}
+
+http://3.136.153.127 {
+	bind 0.0.0.0
+	redir https://3.136.153.127{uri} 308
+}
+
+https://3.136.153.127 {
+	bind 0.0.0.0
+	tls {
+		issuer acme {
+			dir https://acme-v02.api.letsencrypt.org/directory
+			profile shortlived
+			disable_tlsalpn_challenge
+		}
+	}
+	header {
+		-Server
+		X-Frame-Options DENY
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Cross-Origin-Resource-Policy same-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
+	}
+	route {
+		@download {
+			path /baixar/cliente
+			method GET HEAD
+		}
+		handle @download {
+			root * C:/B9Web/dist
+			rewrite * /MU-B9-S20.2-3-PTBR-Brasil.zip
+			header Content-Disposition "attachment; filename=MU-B9-S20.2-3-PTBR-Brasil.zip"
+			file_server
+		}
+		@assets {
+			method GET HEAD
+			path / /cadastro /hard.css /hard.js /portal.css /portal.js /favicon.ico /arte2.jpg /arte3.jpg
+		}
+		handle @assets {
+			root * C:/B9Web/www
+			rewrite /cadastro /cadastro.html
+			header Cache-Control "no-cache"
+			encode zstd gzip
+			file_server
+		}
+		@api path /api/* /cadastro
+		handle @api {
+			request_body {
+				max_size 12KB
+			}
+			reverse_proxy 127.0.0.1:B9PORT {
+				header_up Host {upstream_hostport}
+				header_up X-B9-Proxy B9TOKEN
+				header_up X-B9-IP {http.request.remote.host}
+				header_down -Server
+				transport http {
+					response_header_timeout 32s
+				}
+			}
+		}
+		respond 404
+	}
+}
+

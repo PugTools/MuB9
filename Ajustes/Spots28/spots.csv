@@ -1,0 +1,150 @@
+﻿Mapa;Nome;X;Y;Classe;Monstro;Nível;Elemento;Quantidade;Passos;Posições próximas
+0;Lorencia;125;43;0;Bull Fighter;6;0;4;84;0
+0;Lorencia;233;115;2;Budge Dragon;4;0;4;93;0
+0;Lorencia;133;199;6;Lich;14;0;4;64;0
+0;Lorencia;79;119;1;Hound;9;0;4;73;0
+0;Lorencia;235;189;3;Spider;2;0;4;145;0
+0;Lorencia;53;37;7;Giant;17;0;4;161;0
+0;Lorencia;177;215;14;Skeleton;19;0;4;122;0
+0;Lorencia;179;93;2;Budge Dragon;4;0;4;61;0
+0;Lorencia;43;183;1;Hound;9;0;4;138;0
+0;Lorencia;183;155;3;Spider;2;0;4;59;0
+1;Dungeon;7;107;8;Poison Bull Fighter;46;0;4;24;3
+1;Dungeon;99;217;14;Skeleton;19;0;4;38;2
+1;Dungeon;43;69;9;Thunder Lich;44;0;4;53;2
+1;Dungeon;155;95;13;Hell Spider;40;0;4;409;1
+1;Dungeon;43;103;10;Dark Knight;48;0;4;56;3
+1;Dungeon;183;237;11;Ghost;32;0;4;684;1
+1;Dungeon;113;73;5;Hell Hound;38;0;4;345;2
+1;Dungeon;161;153;17;Cyclops;28;0;4;912;1
+2;Devias;39;205;19;Yeti;30;0;4;54;0
+2;Devias;47;69;21;Assassin;26;0;4;62;0
+2;Devias;123;195;22;Ice Monster;22;0;4;65;0
+2;Devias;85;127;23;Hommerd;24;0;4;64;0
+2;Devias;201;115;24;Worm;20;0;4;86;0
+2;Devias;129;27;19;Yeti;30;0;4;82;0
+2;Devias;71;13;21;Assassin;26;0;4;55;0
+2;Devias;143;137;22;Ice Monster;22;0;4;112;0
+2;Devias;139;81;23;Hommerd;24;0;4;136;0
+2;Devias;171;189;24;Worm;20;0;4;107;0
+3;Noria;107;113;26;Goblin;3;0;4;65;0
+3;Noria;189;75;27;Chain Scorpion;5;0;4;64;0
+3;Noria;167;165;3;Spider;2;0;4;64;0
+3;Noria;131;45;28;Beetle Monster;10;0;4;104;0
+3;Noria;109;171;30;Forest Monster;15;0;4;116;0
+3;Noria;225;183;31;Agon;16;0;4;114;0
+3;Noria;187;15;29;Hunter;13;0;4;122;0
+3;Noria;49;167;32;Stone Golem;18;0;4;172;0
+3;Noria;49;105;30;Forest Monster;15;0;4;131;0
+3;Noria;165;233;31;Agon;16;0;4;130;0
+4;Losttower;83;227;34;Cursed Wizard;54;0;4;62;4
+4;Losttower;167;203;39;Poison Shadow;50;0;4;129;4
+4;Losttower;227;73;36;Shadow;47;0;4;74;5
+4;Losttower;217;23;36;Shadow;47;0;4;80;7
+4;Losttower;215;189;39;Poison Shadow;50;0;4;139;7
+7;Atlans 1~3;43;165;48;Lizard King;70;0;4;29;3
+7;Atlans 1~3;183;21;47;Valkyrie;46;0;4;88;4
+7;Atlans 1~3;109;95;51;Great Bahamut;66;0;4;103;3
+7;Atlans 1~3;29;69;45;Bahamut;43;0;4;54;6
+7;Atlans 1~3;205;97;52;Silver Valkyrie;68;0;4;64;4
+7;Atlans 1~3;107;25;46;Vepar;45;0;4;168;6
+7;Atlans 1~3;95;183;52;Silver Valkyrie;68;0;4;47;5
+7;Atlans 1~3;163;63;47;Valkyrie;46;0;4;72;6
+8;Tarkan 1~2;107;167;58;Tantalos;83;0;4;28;1
+8;Tarkan 1~2;165;123;62;Mutant;72;0;4;91;3
+8;Tarkan 1~2;63;77;57;Iron Wheel;80;0;4;100;3
+8;Tarkan 1~2;149;59;60;Bloody wolf;76;0;4;46;3
+8;Tarkan 1~2;117;203;61;Beam Knight;84;0;4;74;3
+8;Tarkan 1~2;33;147;58;Tantalos;83;0;4;70;4
+8;Tarkan 1~2;85;199;61;Beam Knight;84;0;4;64;4
+8;Tarkan 1~2;119;35;60;Bloody wolf;76;0;4;98;5
+10;Icarus;51;71;70;Queen Rainier;82;0;4;165;2
+10;Icarus;53;187;75;Great Drakan;100;0;4;303;3
+10;Icarus;43;129;72;Phantom Knight;96;0;4;235;5
+10;Icarus;81;69;71;Mega Crust;78;0;4;133;5
+10;Icarus;57;157;72;Phantom Knight;96;0;4;277;4
+33;Aida 1~2;167;121;305;Blue Golem;84;0;4;71;3
+33;Aida 1~2;193;193;549;Bloody Orc;114;0;4;19;1
+33;Aida 1~2;171;17;308;Death Tree;72;0;4;90;4
+33;Aida 1~2;89;99;306;Death Rider;78;0;4;245;2
+33;Aida 1~2;219;145;307;Forest Orc;74;0;4;67;3
+33;Aida 1~2;41;199;552;Bloody Witch Queen;120;0;4;209;2
+33;Aida 1~2;31;47;550;Bloody Death Rider;115;0;4;373;3
+33;Aida 1~2;111;21;308;Death Tree;72;0;4;34;3
+37;Kanturu 1 2 3;85;235;351;Splinter Wolf;80;0;4;84;2
+37;Kanturu 1 2 3;119;137;553;Berserker Warrior;123;0;4;92;2
+37;Kanturu 1 2 3;225;119;353;Satyros;85;0;4;107;2
+37;Kanturu 1 2 3;61;149;554;Kentauros Warrior;126;0;4;42;4
+37;Kanturu 1 2 3;91;65;350;Berserker;100;0;4;170;3
+37;Kanturu 1 2 3;183;177;352;Iron Rider;82;0;4;207;3
+37;Kanturu 1 2 3;227;51;354;Blade Hunter;88;0;4;29;3
+38;Kanturu Relics;97;105;359;Twin Tale;117;0;4;25;2
+38;Kanturu Relics;151;101;360;Dreadfear;119;0;4;90;3
+38;Kanturu Relics;155;131;358;Persona;118;0;4;124;5
+51;Elbeland 1~3;55;31;420;Werewolf;24;0;4;68;0
+51;Elbeland 1~3;127;23;422;Cursed Lich;30;0;4;59;3
+51;Elbeland 1~3;67;167;418;Strange Rabbit;4;0;4;102;1
+51;Elbeland 1~3;137;147;421;Polluted Butterfly;13;0;4;97;2
+51;Elbeland 1~3;129;229;3;Spider;2;0;4;103;1
+51;Elbeland 1~3;201;185;423;Totem Golem;36;0;4;43;2
+51;Elbeland 1~3;167;77;424;Grizzly;43;0;4;119;4
+51;Elbeland 1~3;225;61;425;Captain Grizzly;48;0;4;119;2
+51;Elbeland 1~3;143;111;419;Hideous Rabbit;19;0;4;85;2
+51;Elbeland 1~3;203;131;423;Totem Golem;36;0;4;27;2
+56;SwampOfCalmness;223;51;444;Shadow Pawn;98;0;4;65;0
+56;SwampOfCalmness;67;209;443;Sapi-Tres;102;0;4;34;3
+56;SwampOfCalmness;9;231;449;Blaze Napin;107;0;4;110;2
+56;SwampOfCalmness;127;175;559;Shadow Master;137;0;4;150;7
+56;SwampOfCalmness;39;185;448;Ghost Napin;106;0;4;60;5
+56;SwampOfCalmness;11;199;449;Blaze Napin;107;0;4;78;4
+80;Karutan 1;189;143;571;Orcus;105;0;4;96;0
+80;Karutan 1;99;125;569;Venomous Chain Scorpion;99;0;4;37;1
+80;Karutan 1;175;79;570;Bone Scorpion;103;0;4;92;3
+80;Karutan 1;63;177;573;Crypta;111;0;4;126;2
+80;Karutan 1;145;171;570;Bone Scorpion;103;0;4;64;2
+80;Karutan 1;229;97;569;Venomous Chain Scorpion;99;0;4;128;1
+81;Karutan 2;161;71;575;Condra;117;0;4;83;2
+81;Karutan 2;117;123;571;Orcus;105;0;4;151;1
+81;Karutan 2;109;49;576;Narcondra;120;0;4;95;4
+81;Karutan 2;53;123;575;Condra;117;0;4;215;3
+81;Karutan 2;205;93;576;Narcondra;120;0;4;118;4
+81;Karutan 2;155;41;575;Condra;117;0;4;31;3
+123;KuberaMine 1;161;67;811;Mine Carrier;380;1;4;63;1
+123;KuberaMine 1;177;37;810;Mine Digger;380;1;4;99;3
+123;KuberaMine 1;133;75;811;Mine Carrier;380;1;4;93;2
+128;AbyssOfAtlas 1;227;177;833;Vepar of Abyss;410;1;4;157;5
+128;AbyssOfAtlas 1;47;189;832;Bahamut of Abyss;410;3;4;151;5
+129;AbyssOfAtlas 2;171;33;835;Silver Valkyrie of Abyss;430;4;4;173;2
+129;AbyssOfAtlas 2;141;61;834;Medium Bahamut of Abyss;430;4;4;109;5
+130;AbyssOfAtlas 3;151;117;836;Great Bahamut of Abyss;445;2;4;27;2
+130;AbyssOfAtlas 3;191;223;836;Great Bahamut of Abyss;445;1;4;164;2
+131;ScorchedCanyon;31;45;847;Scotch Wizard;480;2;4;253;0
+131;ScorchedCanyon;237;203;845;Scotched Warrior;470;1;4;312;1
+131;ScorchedCanyon;17;221;846;Scorched Assasin;470;5;4;424;0
+131;ScorchedCanyon;231;153;847;Scotch Wizard;480;3;4;232;1
+132;Crimson Icarus;169;73;860;Red Megacrust;495;3;4;81;0
+132;Crimson Icarus;97;33;861;Red Queen Raynor;490;1;4;140;0
+132;Crimson Icarus;83;113;859;Red Alcamos;490;1;4;42;2
+132;Crimson Icarus;185;141;862;Red Alpha Crust;495;5;4;68;4
+134;Gray Aida;147;47;875;Ashen Death tree;550;3;4;35;2
+134;Gray Aida;217;55;877;Ashen Deathrider;555;5;4;123;2
+134;Gray Aida;187;155;878;Ashen Witch Queen;560;3;4;183;2
+135;Old Kethotun;131;107;892;Old Crimson Lycan;195;6;4;93;3
+135;Old Kethotun;133;193;893;Old Crimson Minos;195;6;4;227;3
+135;Old Kethotun;39;135;894;Old Crimson Harpy;195;6;4;231;3
+135;Old Kethotun;153;161;892;Old Crimson Lycan;195;6;4;273;4
+136;Burning Kethotun;145;111;895;Crimson Lycan;585;4;4;110;0
+136;Burning Kethotun;39;135;896;Crimson Minos;585;4;4;229;3
+136;Burning Kethotun;101;119;897;Crimson Harpy;590;4;4;123;4
+136;Burning Kethotun;135;197;895;Crimson Lycan;585;5;4;233;5
+138;Ignis Volcano;45;233;911;Magma Gladiator;640;6;4;192;0
+138;Ignis Volcano;31;147;912;Magma Hook;645;6;4;118;0
+138;Ignis Volcano;221;201;913;Magma Shaman;650;6;4;166;0
+138;Ignis Volcano;105;31;911;Magma Gladiator;640;6;4;113;0
+138;Ignis Volcano;203;73;913;Magma Shaman;650;6;4;120;3
+140;Bloody Tarkan;89;41;927;Gore Blood Wolf;678;1;4;42;2
+140;Bloody Tarkan;91;203;929;Gore Tantalos;680;4;4;246;0
+140;Bloody Tarkan;189;159;926;Gore Mutant;675;2;4;162;2
+144;Swamp of Doom;201;75;971;Sapi Queen of Doom;1000;6;4;131;0
+144;Swamp of Doom;67;89;969;Shadow Master of Doom;1000;6;4;72;0
+144;Swamp of Doom;137;45;970;Napin of Doom;1000;6;4;103;0

@@ -184,6 +184,10 @@ try{
  [void](Invoke-CentralLab sacar -Usuario LabC -Alvo CMage -Id $avulso)
  Invoke-CentralLab sacar -Usuario LabC -Alvo CMage -Id $avulso -Erro 52440
  Assert-Ensaio "(SELECT COUNT(*) FROM #GremoryCase WHERE AccountIndex=30 AND ItemID=7181)=1 AND (SELECT COUNT(*) FROM #B9CentralBem WHERE Retirada IS NULL)=11"
+ $retorno=[Guid](Invoke-EnsaioSql "SELECT Codigo FROM #B9CentralLaudo WHERE Conta=30 AND Tipo='item' AND Usado IS NULL")
+ $novo=Invoke-CentralLab depositar -Usuario LabC -Alvo CMage -Id $retorno
+ Invoke-CentralLab depositar -Usuario LabC -Alvo CMage -Id $retorno -Erro 52437
+ [void](Invoke-CentralLab sacar -Usuario LabC -Alvo CMage -Id $novo)
  $leilao=Invoke-CentralLab anunciar -Id $lotes[10] -Num 500 -Tipo leilao
  [void](Invoke-CentralLab lance -Usuario LabB -Id $leilao -Num 600)
  Invoke-CentralLab cancelar -Id $leilao -Erro 52410
@@ -198,7 +202,9 @@ try{
  [void](Invoke-EnsaioSql "UPDATE #B9CentralOferta SET Criada=DATEADD(hour,-2,SYSUTCDATETIME()),Fim=DATEADD(hour,-1,SYSUTCDATETIME()) WHERE Oferta='$leilao'")
  [void](Invoke-CentralLab fechar -Interno -Id $leilao)
  $semLance=Invoke-CentralLab anunciar -Id $lotes[11] -Num 200 -Tipo leilao
+ [void](Invoke-EnsaioSql "UPDATE #MEMB_STAT SET ConnectStat=1 WHERE memb___id='LabA'")
  [void](Invoke-CentralLab cancelar -Id $semLance)
+ [void](Invoke-EnsaioSql "UPDATE #MEMB_STAT SET ConnectStat=0 WHERE memb___id='LabA'")
  Assert-Ensaio "(SELECT SUM(Money) FROM #warehouse)=299930 AND (SELECT SUM(Taxa) FROM #B9CentralPedido)=70"
  $cmd=$cn.CreateCommand();$cmd.CommandText=$leitura
  $cmd.Parameters.Add('@regras',[Data.SqlDbType]::NVarChar,-1).Value=$arquivos.regras

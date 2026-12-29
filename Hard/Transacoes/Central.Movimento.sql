@@ -68,7 +68,9 @@ BEGIN
     (SELECT COUNT(*) FROM dbo.AccountCharacter ac WITH(UPDLOCK,HOLDLOCK) JOIN dbo.MEMB_INFO u WITH(HOLDLOCK) ON u.memb___id=ac.Id
        WHERE ac.AccountIndex=e.Conta AND u.memb_guid=e.Membro AND u.bloc_code='0')<>1)
   THROW 52412,'Vínculo da conta alterado.',1;
- IF EXISTS(SELECT 1 FROM @envolvidos e JOIN dbo.AccountCharacter ac ON ac.AccountIndex=e.Conta
+ -- Sem lance, a devolução só altera a custódia da Central, sem tocar no jogo.
+ IF NOT (@acao IN ('cancelar','fechar') AND @atual IS NULL)
+ AND EXISTS(SELECT 1 FROM @envolvidos e JOIN dbo.AccountCharacter ac ON ac.AccountIndex=e.Conta
    WHERE (SELECT COUNT(*) FROM dbo.MEMB_STAT s WITH(UPDLOCK,HOLDLOCK) WHERE s.memb___id=ac.Id)<>1
    OR NOT EXISTS(SELECT 1 FROM dbo.MEMB_STAT s WITH(UPDLOCK,HOLDLOCK) WHERE s.memb___id=ac.Id AND s.ConnectStat=0
        AND s.DisConnectTM IS NOT NULL AND s.DisConnectTM<=DATEADD(minute,-2,GETDATE()))
@@ -287,6 +289,16 @@ BEGIN
    IF (SELECT COUNT(*) FROM @ret)<>1 OR (SELECT COUNT(*) FROM dbo.GremoryCase g JOIN @ret r
      ON g.ItemGUID=r.ItemGUID AND g.AuthCode=r.AuthCode WHERE g.AccountIndex=@a AND g.CharacterIndex=@n
      AND g.StorageType=2 AND g.ItemInfo=@dados AND g.ItemID=@item)<>1 THROW 52448,'O Gremory não confirmou a entrega.',1;
+   -- A entrega recém-confirmada herda a validação da unidade em custódia.
+   -- Vincular ao novo AuthCode e GUID. Coleta ou modificação invalida o vínculo.
+   INSERT dbo.B9CentralLaudo
+    SELECT NEWID(),'item',@m,@a,@n,HASHBYTES('SHA2_256',(SELECT g.AuthCode,g.ItemGUID,g.ItemID,g.ItemInfo,g.RewardSource,
+     g.ReceiveDate,g.ExpireDate FOR JSON PATH,INCLUDE_NULL_VALUES)),NULL,@atrib,'Retorno Gremory',@agora,DATEADD(day,1,@agora),NULL
+    FROM dbo.GremoryCase g JOIN @ret r ON g.ItemGUID=r.ItemGUID AND g.AuthCode=r.AuthCode
+    WHERE g.AccountIndex=@a AND g.CharacterIndex=@n AND g.Account=@u AND g.Name=@pers AND g.StorageType=2
+      AND g.ItemInfo=@dados AND g.ItemID=@item AND g.ItemPeriodicTime=0 AND g.RewardSource=@fonte
+      AND g.ReceiveDate=@recebido AND g.ExpireDate=@vence AND g.AuthCode>0;
+   IF @@ROWCOUNT<>1 THROW 52448,'Entrega divergente. Unidade mantida no banco.',1;
    UPDATE dbo.B9CentralBem SET Retirada=@agora WHERE Lote=@lote AND Retirada IS NULL;
    UPDATE dbo.B9CentralLote SET Estado='sacado' WHERE Lote=@lote;
    SET @desc=CONCAT(N'Unidade enviada ao Gremory de ',@pers,N'.');

@@ -1,11 +1,13 @@
 // A ficha já foi consultada pelo painel. O planejamento inteiro fica nesta página.
 async function planejar(ctx,user) {
-  const titulo='Planejar atributos', topo=playerNav(user,'planejar');
+  const titulo='Distribuir pontos', topo=playerNav(user,'planejar');
   const personagens=user.personagens||[];
   if(!personagens.length) return page(titulo,html`${topo}${note('Crie um personagem no jogo para planejar seus pontos.')}`);
-  const [r,classes,catalogo]=await Promise.all([get('regras'),get('classes'),ctx.arg?get('itens'):null]);
+  const alvo=/^personagem-([1-9][0-9]*)$/.exec(ctx.arg||'')?.[1];
+  if(alvo&&!personagens.some(c=>c.ficha===alvo))return page(titulo,html`${topo}${note('Personagem indisponível. Abra o painel novamente.')}`);
+  const [r,classes,catalogo]=await Promise.all([get('regras'),get('classes'),ctx.arg&&!alvo?get('itens'):null]);
   const item=catalogo?.itens?.find(i=>i.chave===ctx.arg);
-  if(ctx.arg&&!item) return page(titulo,html`${topo}${note('Este código de item não está no catálogo.')}${link('itens','Escolher outro item')}`);
+  if(ctx.arg&&!alvo&&!item) return page(titulo,html`${topo}${note('Este código de item não está no catálogo.')}${link('itens','Escolher outro item')}`);
   const base=r.servicos?.atributoBase, ponto=r.servicos?.atributoPonto;
   const limite=65000, maxInt=2147483647, al=user.vip?.al??user.conta.plano;
   const inteiro=(x,teto=maxInt)=>Number.isSafeInteger(x)&&x>=0&&x<=teto;
@@ -84,6 +86,11 @@ async function planejar(ctx,user) {
       <input type="text" inputmode="numeric" autocomplete="off" spellcheck="false" id="${id}"
         value="${valor}" maxlength="${String(max).length}" pattern="[0-9]+" required></label>`;
     show(area,html`${comparacao}${grid([ficha,taxa])}
+      ${card('Comando de atributos',html`
+        <div class="fields"><label>Comando do jogo<input type="text" autocomplete="off" id="plChat" maxlength="32" placeholder="/addstr 100"></label>
+        <button type="button" id="plLer" class="outline">Ver prévia</button></div>
+        <p role="status" id="plChatMsg"></p>
+        ${muted('Use /addstr, /addagi, /addvit, /addene'+(dl?' ou /addcmd':'')+' e a quantidade. A prévia substitui a seleção sem gastar pontos.')}`)}
       ${card('Distribuição',html`
         <div class="fields">
           ${select('plModo','Como dividir',[['pesos','Por pesos'],['exato','Pontos exatos']])}
@@ -118,15 +125,39 @@ async function planejar(ctx,user) {
       if(usados.some(x=>!inteiro(x.taxa)||!x.taxa)) return erro('Custo fora do intervalo aceito. Consulte a administração.');
       const custo=usados.reduce((a,x)=>a+x.taxa,0);
       const saldo=c.zen-custo;
+      const disponivel=Number(user.conta.sessao)===0&&!!c.ficha;
       const copiar=x=>html`<button class="outline" type="button" data-copy="${x.cmd}" aria-label="Copiar ${x.cmd}">Copiar ${x.cmd}</button>`;
       show(resultado,card('Prévia de '+c.nome,html`
         ${line('Pontos usados',n(total))}${line('Pontos restantes',n(c.pontos-total))}
         ${line('Custo de '+n(usados.length)+(usados.length===1?' comando':' comandos'),n(custo)+' Zen')}
         ${saldo<0?note('Faltam '+n(-saldo)+' Zen na mochila. Ajuste o plano antes de copiar.'):line('Saldo previsto na mochila',n(saldo)+' Zen')}
+        ${saldo<0?'':html`<div class="row">${disponivel?html`<button type="button" id="plSalvar">Aplicar em ${c.nome}</button>`:html`<span>Saia do jogo e atualize a ficha após dois minutos.</span>`} ${refresh}</div>
+        <p role="status" id="plAviso"></p>`}
         ${table(['Atributo','Atual','Acréscimo','Final','Custo em Zen','Chat'],linhas.map(x=>[
           x.nome,n(x.atual),n(x.acrescimo),n(x.final),n(x.taxa),x.acrescimo&&saldo>=0?copiar(x):'—'
         ]),undefined,'pairs')}
         ${saldo>=0?muted('No jogo, escolha '+c.nome+' e cole um comando por vez. Aguarde ao menos um segundo e confira a confirmação antes de enviar o próximo. Se houver falha, confira o saldo e os pontos antes de repetir.'):''}`));
+      const salvar=$('#plSalvar');
+      if(salvar)salvar.onclick=async()=>{
+        const resumo=usados.map(x=>x.nome+' +'+n(x.acrescimo)).join(', ');
+        if(salvar.disabled||!confirm('Aplicar em '+c.nome+'?\n'+resumo+'\nCusto de '+n(custo)+' Zen. A distribuição é definitiva.'))return;
+        const aviso=$('#plAviso');
+        salvar.disabled=true;
+        const controls=[...main.querySelectorAll('#plEditor input,#plEditor select,#plEditor button,#plPessoa,#plFamilia')];
+        controls.forEach(el=>el.disabled=true);
+        aviso.textContent='Salvando a distribuição…';
+        try{
+          const res=await post('atributos',[c.ficha,c.classe,c.pontos,c.zen,...chaves.map(k=>c[k]),...partes,...(dl?[]:[0])]);
+          if(!aviso.isConnected)return;
+          show(area,card('Pontos aplicados em '+c.nome,html`<p>${resumo}</p>${line('Pontos livres',n(res.pontos))}${line('Zen restante',n(res.zen))}
+            ${link('painel','Conferir personagem','btn')}`));
+          $('#plPessoa').disabled=$('#plFamilia').disabled=true;
+        }catch(e){
+          aviso.textContent=e.message+' Atualize a ficha antes de reenviar.';
+          const refreshButton=resultado.querySelector('[data-refresh]');
+          if(refreshButton)refreshButton.disabled=false;
+        }
+      };
     }
     function trocarModelo(){
       if(modelo.value!=='livre') campos.forEach((el,i)=>{el.value=modelos[Number(modelo.value)][1][i];});
@@ -146,6 +177,22 @@ async function planejar(ctx,user) {
       campos.forEach((el,i)=>{el.value=faltas[i];});atualizar();
       resultado.scrollIntoView({block:'start'});
     };
+    const lerChat=()=>{
+      const text=$('#plChat').value.trim().toLowerCase();
+      const m=/^\/(addstr|addagi|addvit|addene|addcmd|f|a|v|e|c)\s+([1-9][0-9]{0,4})$/.exec(text);
+      const msg=$('#plChatMsg');
+      const idx=m?['addstr','addagi','addvit','addene','addcmd','f','a','v','e','c'].indexOf(m[1])%5:-1;
+      modo.value='exato';trocarModo();
+      if(!m||Number(m[2])>limite||idx>=campos.length){
+        msg.textContent=idx===4&&!dl?'Comando é exclusivo do Dark Lord.':'Informe um comando de atributo e de 1 a 65.000 pontos.';
+        return;
+      }
+      campos[idx].value=m[2];atualizar();
+      msg.textContent='Confira '+attributes[ativos[idx]]+' e o custo abaixo antes de confirmar.';
+      resultado.scrollIntoView({block:'nearest'});
+    };
+    $('#plLer').onclick=lerChat;
+    $('#plChat').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();lerChat();}};
     modo.onchange=trocarModo;
     modelo.onchange=trocarModelo;
     qtd.oninput=atualizar;
@@ -158,6 +205,7 @@ async function planejar(ctx,user) {
       const lista=personagens.map((c,i)=>({c,i})).filter(({c})=>!filtro.value||String(familia(c)?.id)===filtro.value);
       show($('#plLista'),select('plPessoa','Personagem',lista.map(({i,c})=>[i,c.nome+' · '+className(classes,c.classe)])));
       const pessoa=$('#plPessoa');
+      if(alvo&&!filtro.value)pessoa.value=String(personagens.findIndex(c=>c.ficha===alvo));
       pessoa.onchange=()=>montar(personagens[Number(pessoa.value)]);
       pessoa.onchange();
     }
@@ -168,8 +216,8 @@ async function planejar(ctx,user) {
     ${card('Conta de '+user.login,html`<div class="fields">
       ${select('plFamilia','Classe base',[['','Todas as classes'],...opcoes])}
       <div id="plLista"></div></div>
-      ${muted('O personagem precisa estar conectado e vivo. Espere o fim do renascimento, do teleporte e da troca de mapa ou mundo para usar os comandos.')}`)}
+      ${muted('Para aplicar pelo site, saia do jogo por dois minutos e encerre loja e ataque offline. Para usar os comandos, entre no personagem escolhido.')}`)}
     <div id="plEditor"></div>
     ${nav({comandos:'Comandos do jogo',progresso:'Meu progresso',classes:'Guia de classes'})}`,
-    'Simule a distribuição e copie os comandos para o chat. Só o jogo pode gastar seus pontos e Zen.');
+    'Confira a prévia e escolha entre aplicar pelo site ou copiar os comandos para o jogo.');
 }

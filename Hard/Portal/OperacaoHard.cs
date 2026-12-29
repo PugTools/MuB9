@@ -153,9 +153,10 @@ internal static partial class Portal {
                         desde=p.StartTime.ToUniversalTime().ToString("o",CultureInfo.InvariantCulture);
                         memoria=p.WorkingSet64/1048576;
                         if(mundo){
-                            var q=Regex.Match(p.MainWindowTitle,@"QSize\s*:\s*(\d+)");
+                            var titulo=TituloMundo(p);
+                            var q=Regex.Match(titulo,@"QSize\s*:\s*(\d+)");
                             if(q.Success)fila=Int32.Parse(q.Groups[1].Value);
-                            Match m=Regex.Match(p.MainWindowTitle,@"PlayerCount\s*:\s*(\d+)/\d+\)\s*\(OffAttack:\s*(\d+)\s*-\s*OffStore:\s*(\d+)\)\s*\(MonsterCount\s*:\s*(\d+)/(\d+)\)");
+                            Match m=Regex.Match(titulo,@"PlayerCount\s*:\s*(\d+)/\d+\)\s*\(OffAttack:\s*(\d+)\s*-\s*OffStore:\s*(\d+)\)\s*\(MonsterCount\s*:\s*(\d+)/(\d+)\)");
                             if(m.Success){
                                 jogadores=Int32.Parse(m.Groups[1].Value);
                                 ataques=Int32.Parse(m.Groups[2].Value);

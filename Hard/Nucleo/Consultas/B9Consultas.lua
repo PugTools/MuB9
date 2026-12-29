@@ -1462,7 +1462,21 @@ local atributos = {"Strength","Dexterity","Vitality","Energy","Leadership"}
 local curtos = {"/f","/a","/v","/e","/c"}
 local anteriores = {"/addstr","/addagi","/addvit","/addene","/addcmd"}
 local function enviar(index, texto)
-    GCNoticeSend(index, 1, texto)
+    -- B9CMD: mensagem individual. Nunca transmitir saldo ou ficha ao mapa.
+    local ok=false
+    if type(GCChatTargetSend)=="function" then
+        ok=pcall(function()
+            local user=GetUser(index)
+            if not user or user.Index~=index then error("destino") end
+            local msg=tostring(texto)
+            repeat
+                local part=msg:sub(1,70)
+                if GCChatTargetSend(user,index,"B9 | "..part)==false then error("chat") end
+                msg=msg:sub(71)
+            until #msg==0
+        end)
+    end
+    GCNoticeSend(index,ok and 1 or 0,texto)
 end
 local function numero(n)
     if type(n) ~= "number" or n < 0 or n%1 ~= 0 then error("campo indisponivel") end
@@ -2595,7 +2609,7 @@ end
 local function servico(index,code,arg)
     if distribuindo[index] then return end
     local agora=GetTickCount()
-    if ultimaAcao[index] and (agora-ultimaAcao[index])%4294967296<1000 then return end
+    if ultimaAcao[index] and (agora-ultimaAcao[index])%4294967296<1000 then return enviar(index,"Aguarde 1 segundo e tente novamente.") end
     ultimaAcao[index]=agora
     distribuindo[index]=true
     local tipo=code==8 and "/pkclear" or "/autostat"
@@ -2878,30 +2892,45 @@ local function consultar(index, nome, arg)
 end
 -- Duas grafias para cada atributo. O comando e consumido mesmo se houver falha.
 -- Usa a mesma sessao do GS, sem conexao SQL, sem tocar em inventarios ou arvores.
+local function registrarResultado(pos, motivo)
+    local key="B9CMD "..anteriores[pos].." "..motivo
+    if not registrados[key] then
+        registrados[key]=true
+        pcall(LogAdd,3,key)
+    end
+end
 local function distribuir(index, pos, arg)
+    local function informar(motivo,txt)
+        registrarResultado(pos,motivo)
+        return enviar(index,txt)
+    end
     local agora = GetTickCount()
-    if ultimaAcao[index] and (agora-ultimaAcao[index]) % 4294967296 < 1000 then return end
+    if ultimaAcao[index] and (agora-ultimaAcao[index]) % 4294967296 < 1000 then return informar("intervalo","Aguarde 1 segundo para distribuir novamente.") end
     ultimaAcao[index] = agora
-    local raw = type(arg)=="string" and #arg<=16 and arg:match("^ *(%d+) *$")
+    local raw = type(arg)=="string" and #arg<=32 and arg:match("^%s*(%d+)%s*$")
+    if not raw and type(arg)=="string" and #arg<=32 then
+        local cmd,value=arg:match("^%s*(/%a+)%s+(%d+)%s*$")
+        if cmd and (cmd:lower()==anteriores[pos] or cmd:lower()==curtos[pos]) then raw=value end
+    end
     local n = raw and #raw<=5 and tonumber(raw)
     if not n or n<1 or n>65000 then
-        return enviar(index,"Use "..curtos[pos].." ou "..anteriores[pos].." e uma quantidade inteira de 1 a 65000.")
+        return informar("formato","Use "..curtos[pos].." ou "..anteriores[pos].." e uma quantidade inteira de 1 a 65000.")
     end
-    if not gObjIsConnectedGP(index) then return end
+    if not gObjIsConnectedGP(index) then return informar("conexao","Aguarde a conexao do personagem.") end
     local p = GetUser(index)
     if not p or p.Live~=1 or p.Teleport~=0 or p.DieRegen~=0 or p.MapServerMoveQuit~=0 or p.MapServerMoveRequest~=0 then
-        return enviar(index,"Aguarde o personagem ficar ativo e terminar a troca de mapa.")
+        return informar("movimento","Aguarde o personagem ficar ativo e terminar a troca de mapa.")
     end
     local classe, al = numero(p.Class), numero(p.AccountLevel)
     if classe>14 or not faixas[al] then return enviar(index,"Classe ou faixa indisponivel.") end
     if pos==5 and classe~=4 then return enviar(index,"Comando e exclusivo do Dark Lord.") end
     local campo = atributos[pos]
     local antes, livres, zen = numero(p[campo]), numero(p.LevelUpPoint), numero(p.Money)
-    if n>livres then return enviar(index,"Pontos livres insuficientes.") end
-    if n>65000-antes then return enviar(index,"O limite por atributo e 65000.") end
+    if n>livres then return informar("pontos",string.format("Pontos livres insuficientes. Voce tem %d e pediu %d.",livres,n)) end
+    if n>65000-antes then return informar("limite","O limite por atributo e 65000.") end
     local taxa = custoBase + custoPonto*n
     if taxa<1 or taxa>2147483647 or zen>2147483647 then error("saldo fora do limite") end
-    if taxa>zen then return enviar(index,string.format("Zen insuficiente. Custo: %d Zen.",taxa)) end
+    if taxa>zen then return informar("zen",string.format("Zen insuficiente. Custo: %d Zen. Saldo: %d.",taxa,zen)) end
     local function sincronizar()
         if UserCalcAttribute(index)~=true then error("recalculo") end
         if UserInfoSend(index)~=true then error("sincronizacao") end
@@ -2926,13 +2955,15 @@ local function distribuir(index, pos, arg)
             pcall(LogAdd,1,"MU B9 - Conferir recuperacao de atributos")
             return enviar(index,"Alteracao bloqueada. Avise o administrador para conferir seus pontos e Zen.")
         end
-        return enviar(index,"Operacao cancelada. Seus pontos e Zen foram preservados.")
+        return informar("revertido","Operacao cancelada. Seus pontos e Zen foram preservados.")
     end
-    pcall(enviar,index,string.format("%s +%d | %d Zen | %d pontos livres",curtos[pos],n,taxa,livres-n))
+    registrarResultado(pos,"aplicado")
+    local labels={"Forca","Agilidade","Vitalidade","Energia","Comando"}
+    pcall(enviar,index,string.format("%s +%d = %d | %d Zen | %d pontos livres",labels[pos],n,antes+n,taxa,livres-n))
 end
 local function onCommand(index, code, arg)
     if code==8 or (code==98 and type(arg)=="string" and string.lower(arg):match("^%s*confirmar%s*$")) then
-        pcall(servico,index,code,arg)
+        if not pcall(servico,index,code,arg) then pcall(enviar,index,"Servico indisponivel no momento.") end
         return 1
     end
     if code==12 or code==23 or code==65 then
@@ -2961,6 +2992,7 @@ local function onCommand(index, code, arg)
     if code>=3 and code<=7 then pos=code-2 elseif code>=84 and code<=88 then pos=code-83 end
     if pos then
         if distribuindo[index] then return 1 end
+        registrarResultado(pos,"recebido")
         distribuindo[index]=true
         local ok=pcall(distribuir,index,pos,arg)
         if distribuindo[index]==true then distribuindo[index]=nil end

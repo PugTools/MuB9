@@ -184,7 +184,7 @@ internal static partial class Portal {
             LEFT JOIN dbo.warehouse w ON w.AccountID=a.memb___id LEFT JOIN dbo.MEMB_STAT ms ON ms.memb___id=a.memb___id
             WHERE a.memb___id=@u AND a.bloc_code='0'",s.User);
         if(a.Count!=1)throw new InvalidOperationException();
-        var chars=Rows(@"SELECT c.Name nome,c.Class classe,c.cLevel nivel,ISNULL(m.MasterLevel,0) master,
+        var chars=Rows(@"SELECT CONVERT(varchar(20),c.CharacterIndex) ficha,c.Name nome,c.Class classe,c.cLevel nivel,ISNULL(m.MasterLevel,0) master,
            c.Strength forca,c.Dexterity agilidade,c.Vitality vitalidade,c.Energy energia,c.Leadership comando,
            c.LevelUpPoint pontos,c.ResetCount resets,c.Money zen,c.RuudMoney ruud,g.G_Name guilda,
            (SELECT COUNT(*) FROM dbo.GremoryCase b JOIN dbo.AccountCharacter ac
@@ -331,6 +331,76 @@ internal static partial class Portal {
             Json(io,key=="admin"?Admin():Account(s));return true;
         }catch{Fail(io,503,"Consulta indisponível. Confira o serviço local.");return true;}
     }
+    // O saldo e a ficha anteriores impedem debito duplicado por reenvio.
+    const string DistribuirSql=@"
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+SET LOCK_TIMEOUT 4000;
+BEGIN TRAN;
+DECLARE @a bigint;
+SELECT @a=a.AccountIndex FROM dbo.AccountCharacter a WITH(UPDLOCK,HOLDLOCK)
+ JOIN dbo.MEMB_INFO m WITH(HOLDLOCK) ON m.memb___id=a.Id
+ WHERE a.Id=@u AND m.bloc_code='0' AND m.AccountLevel IN(0,2,3)
+ AND @id IN(a.CharacterIndex_1,a.CharacterIndex_2,a.CharacterIndex_3,a.CharacterIndex_4,a.CharacterIndex_5,
+ a.CharacterIndex_6,a.CharacterIndex_7,a.CharacterIndex_8,a.CharacterIndex_9,a.CharacterIndex_10);
+IF @@ROWCOUNT<>1 OR ISNULL(@a,0)<=0 THROW 52901,'Ficha indisponivel',1;
+IF (SELECT COUNT(*) FROM dbo.MEMB_STAT WITH(UPDLOCK,HOLDLOCK) WHERE memb___id=@u)<>1
+ OR NOT EXISTS(SELECT 1 FROM dbo.MEMB_STAT WITH(UPDLOCK,HOLDLOCK) WHERE memb___id=@u AND ConnectStat=0
+ AND DisConnectTM<=DATEADD(minute,-2,GETDATE()))
+ OR EXISTS(SELECT 1 FROM dbo.RestoreOffline WITH(UPDLOCK,HOLDLOCK) WHERE Account=@u)
+ OR EXISTS(SELECT 1 FROM dbo.PersonalShopRenewalList WITH(UPDLOCK,HOLDLOCK)
+ WHERE (Account=@u OR AccountIndex=@a) AND ISNULL(Status,1)<>0)
+ THROW 52902,'Sessao ativa',1;
+UPDATE dbo.[Character] SET Strength=Strength+@f,Dexterity=Dexterity+@d,Vitality=Vitality+@v,
+ Energy=Energy+@e,Leadership=Leadership+@l,LevelUpPoint=LevelUpPoint-@total,Money=Money-@custo
+ WHERE AccountID=@u AND CharacterIndex=@id AND CtlCode=0 AND Class=@classe AND Class<240
+ AND (@l=0 OR Class BETWEEN 64 AND 79)
+ AND LevelUpPoint=@livres AND Money=@zen AND LevelUpPoint>=@total AND Money>=@custo
+ AND Strength=@f0 AND Dexterity=@d0 AND Vitality=@v0 AND Energy=@e0 AND Leadership=@l0
+ AND Strength<=65000-@f AND Dexterity<=65000-@d AND Vitality<=65000-@v AND Energy<=65000-@e AND Leadership<=65000-@l;
+IF @@ROWCOUNT<>1 THROW 52903,'Atualize a ficha',1;
+COMMIT;";
+    static void AplicarAtributos(Stream io,Sessao s,string[] vals){
+        if(TestMode){Fail(io,403,"Alterações desativadas no laboratório.");return;}
+        if(!Allow("atributos."+s.User,8,60)){Fail(io,429,"Aguarde um minuto.");return;}
+        long id;
+        int[] v=new int[13];
+        if(vals.Length!=14||!long.TryParse(vals[0],NumberStyles.None,CultureInfo.InvariantCulture,out id)||id<=0){
+            Fail(io,400,"Ficha inválida.");return;
+        }
+        string[] keys={"classe","livres","zen","f0","d0","v0","e0","l0","f","d","v","e","l"};
+        for(int i=0;i<v.Length;i++){
+            if(!int.TryParse(vals[i+1],NumberStyles.None,CultureInfo.InvariantCulture,out v[i])||v[i]<0||(i>=3&&v[i]>65000)){
+                Fail(io,400,"Valor inválido.");return;
+            }
+        }
+        var regras=(Dictionary<string,object>)VipLocal.RegrasPublicas(Root);
+        var custos=(Dictionary<string,object>)regras["servicos"];
+        if(!Convert.ToBoolean(regras["custosAtributosAtivos"])||
+           Convert.ToInt32(custos["atributoBase"])!=10000||Convert.ToInt32(custos["atributoPonto"])!=10){
+            Fail(io,409,"Custos não confirmados. Consulte a administração.");return;
+        }
+        int total=v.Skip(8).Sum(),custo=10000*v.Skip(8).Count(n=>n>0)+10*total;
+        if(total<1||total>v[1]||custo>v[2]||v[0]>239||(v[12]>0&&v[0]/16!=4)){
+            Fail(io,400,"Confira a classe, os pontos e o saldo de Zen.");return;
+        }
+        try{
+            using(var db=Contas.Abrir())
+            using(var cmd=new SqlCommand(DistribuirSql,db)){
+                cmd.CommandTimeout=7;
+                cmd.Parameters.Add("@u",SqlDbType.VarChar,10).Value=s.User;
+                cmd.Parameters.Add("@id",SqlDbType.BigInt).Value=id;
+                for(int i=0;i<v.Length;i++)cmd.Parameters.Add("@"+keys[i],SqlDbType.Int).Value=v[i];
+                cmd.Parameters.Add("@total",SqlDbType.Int).Value=total;
+                cmd.Parameters.Add("@custo",SqlDbType.Int).Value=custo;
+                cmd.ExecuteNonQuery();
+            }
+        }catch(SqlException ex){
+            Fail(io,409,ex.Number==52902?"Saia do jogo, feche loja e ataque offline e aguarde dois minutos.":
+                "Atualize o painel e confira os saldos antes de tentar novamente.");return;
+        }
+        Json(io,new{ok=true,pontos=v[1]-total,zen=v[2]-custo});
+    }
     static void HardPost(Stream io,string path,Dictionary<string,string> hdr){
         int length;
         if(!hdr.ContainsKey("Content-Length")||!int.TryParse(hdr["Content-Length"],out length)||length<1||length>12000||
@@ -367,6 +437,7 @@ internal static partial class Portal {
                 Json(io,new{ok=true},200,"");return;
             }
             if(s==null){Fail(io,401,"Faça login novamente.");return;}
+            if(path=="/api/atributos"){AplicarAtributos(io,s,vals);return;}
             if(path=="/api/central"){PedidoCentral(io,s,vals);return;}
             if(path=="/api/vippix"){VipPix(io,s,vals);return;}
             if(path=="/api/senha"){TrocarSenha(io,s,vals);return;}

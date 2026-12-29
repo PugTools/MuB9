@@ -51,3 +51,34 @@ mu.devs
 *.pem
 *.key
 .env*
+
+# Publicação do MU B9
+/.vscode/
+/AGENTS.md
+/Ferramentas MU/
+/RELATORIO-MU-LOCAL.md
+/Hard/**/Privado/
+/Hard/**/Laboratorio/
+/Hard/**/Homologacao/
+/Hard/Eventos/implantado.csv
+/Ajustes/**/Pronto/
+/Ajustes/Caixas/
+/Ajustes/PT-BR/Cliente/
+/Ajustes/ChatB9/Server*/
+/docs/REVISAO_MU_B9_*.md
+/docs/AUDITORIA_SERVIDOR.md
+/docs/PROJETO_MASTER.md
+/docs/FECHAMENTO_HARD.md
+/docs/AWS_MU_B9.md
+*.pre-*
+*.bmd
+*.dat
+*.pyc
+__pycache__/
+*.rdp
+*.url
+*.cer
+*.p12
+*.sql.bak
+*.sqlite*
+*.secret
