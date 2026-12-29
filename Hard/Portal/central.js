@@ -4,16 +4,17 @@ async function centralB9(ctx,user) {
   const abas={'central/reset':'Reset','central/premios':'Recompensas','central/banco':'Banco de joias','central/mercado':'Marketplace','central/extrato':'Extrato'};
   const chave='central/'+parte;
   if(!Object.hasOwn(abas,chave))return page('Área indisponível',link('central','Abrir Central'));
-  const topo=html`${playerNav(user,'central')}<div class="split">${nav(abas,chave)}${refresh}</div>`;
+  const topo=html`${playerNav(user,'central')}<div class="split b9-tabs">${nav(abas,chave)}${refresh}</div>`;
   const atalhos=nav({resetconta:'Simular reset',metasconta:'Objetivos de GP',joiasconta:'Consultar mochila',mercado:'Lojas do jogo'});
   if(!d.instalado)return page('Central do jogador',html`${topo}${note('A estrutura de transações ainda não está disponível. As consultas do jogo continuam acessíveis.')}${atalhos}`);
   if(d.semFicha)return page('Central do jogador',html`${topo}${note('Crie um personagem e entre no mundo uma vez para habilitar a Central desta conta.')}${atalhos}`);
   const s=d.saldo[0], pronto=d.ativo&&s.livre;
   const nomes={6159:'Chaos',7181:'Bless',7182:'Soul',7184:'Life',7190:'Creation',7199:'Guardian',7210:'Harmony'};
   const titulo=l=>(nomes[l.item]||'Item '+l.item)+' × '+n(l.qtd);
+  const custodia=d.banco.reduce((a,l)=>a+l.qtd,0);
   const saldos=html`<div class="b9stats">
     <div>Baú principal<strong>${n(s.zen)} Zen</strong></div><div>Goblin Points<strong>${n(s.gp)} GP</strong></div>
-    <div>Em custódia no banco<strong>${n(d.banco.reduce((a,l)=>a+l.qtd,0))} unidades</strong></div>
+    <div>Em custódia no banco<strong>${n(custodia)} ${custodia===1?'unidade':'unidades'}</strong></div>
     <div>Operações<strong>${!d.ativo?'Só consulta':s.livre?'Conta livre':'Em espera'}</strong></div></div>`;
   const aviso=!d.ativo?note('Operações desativadas pelo operador. Você pode consultar os registros.'):
     html`${!pronto?note('Saia do jogo e encerre lojas e ataques offline. Aguarde dois minutos para movimentar saldos ou itens.'):''}
@@ -40,6 +41,7 @@ async function centralB9(ctx,user) {
       if(c.zen<c.custo)pendencias.push('Zen insuficiente na mochila.');
       return card(c.nome,html`${pill(subiu?'Confirme a nova faixa':ativo?'Modo '+c.modo:'Sem programação')}
         ${line('Nível total',n((c.nivel||0)+(c.master||0))+' / 1.700')}
+        <progress class="b9-progress" aria-label="Níveis para o reset" max="1700" value="${(c.nivel||0)+(c.master||0)}"></progress>
         ${line('Próximo reset',n(c.feitos+1))}${line('Custo',n(c.custo)+' Zen')}
         ${line('Faltam na mochila',n(Math.max(0,c.custo-c.zen))+' Zen')}
         ${ativo?line('Teto por reset',n(c.teto)+' Zen'):''}
@@ -72,6 +74,7 @@ async function centralB9(ctx,user) {
     corpo=html`${note('O primeiro depósito exige validação do operador no Gremory pessoal. Após retirar, você pode redepositar por 24 horas se a unidade continuar intacta no Gremory. Para retirar, desfaça o pacote e escolha quem receberá cada unidade.')}
     ${card('Saldo de joias',html`<div class="b9stats">${Object.entries(nomes).map(([k,v])=>html`<div>${v}<strong>${n(unidades.get(+k)||0)}</strong></div>`)}</div>`)}
     ${card('Depósitos disponíveis',table(['Personagem','Unidade','Validação até','Ação'],d.depositos.map(x=>[x.nome,x.atributos,date(x.fim),formulario('depositar','Depositar',x.id,'',x.nome)]),'Nenhuma unidade liberada. A contagem da mochila aparece em Joias.'))}
+    ${!d.banco.length?muted('Seu banco está vazio. Depois do primeiro depósito, escolha um lote para transferir, sacar ou anunciar.'):''}
     ${grid(d.banco.map(l=>{
       const k=l.item+'|'+l.atributos,agrupar=nomes[l.item]&&l.qtd===1&&!livres.has(k);
       const tamanhos=[10,20,30].filter(q=>q<=avulsas.get(k));
@@ -89,7 +92,8 @@ async function centralB9(ctx,user) {
     <div class="fields"><label>Buscar item ou atributo<input id="b9filtro" type="search"></label>
       <label>Modalidade<select id="b9modo"><option value="">Todas</option><option value="direta">Venda direta</option><option value="leilao">Leilão</option><option value="propria">Minhas ofertas</option></select></label></div>
     ${link('central/banco','Anunciar uma joia do banco','btn')}
-    <p role="status" id="b9contagem">${n(d.ofertas.length)} anúncios</p>
+    <p role="status" id="b9contagem">${d.ofertas.length?n(d.ofertas.length)+(d.ofertas.length===1?' anúncio':' anúncios'):'Nenhum anúncio ativo. Confira também as lojas do jogo.'}</p>
+    ${link('mercado','Consultar lojas do jogo')}
     <div class="grid">${d.ofertas.map(l=>html`<section class="card" data-oferta="${l.modo}" data-propria="${l.minha?'1':'0'}">
       <h2>${titulo(l)}</h2>${pill(l.modo==='direta'?'Venda direta':'Leilão')} ${l.minha?pill('Seu anúncio'):l.lider?pill('Seu lance lidera'):''}
       <p>${l.atributos}</p>${line(l.lance?'Lance atual':'Preço',n(l.lance||l.minimo)+' Zen')}
@@ -113,7 +117,7 @@ async function centralB9(ctx,user) {
           el.hidden=!(norm(el.textContent).includes(norm(busca.value))&&(!modo.value||(modo.value==='propria'?el.dataset.propria==='1':el.dataset.oferta===modo.value)));
           if(!el.hidden)total++;
         }
-        $('#b9contagem').textContent=n(total)+' anúncios';
+        $('#b9contagem').textContent=total===0?'Nenhum anúncio com estes filtros.':n(total)+(total===1?' anúncio':' anúncios');
       };
     }
     for(const form of main.querySelectorAll('.b9op')){

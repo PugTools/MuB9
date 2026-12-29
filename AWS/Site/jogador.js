@@ -3,6 +3,11 @@ const downloadB9={name:'MU-B9-S20.2-3-PTBR-Brasil.zip',bytes:2114323608,
   hash:'F46B438C05FAA91FA89F4A3DF7EFF1C481C1BD74392C1B1430C15B608513DFF2'};
 const glyphB9=(name)=>{
   const paths={
+    gem:'M3 8l4-5h10l4 5-9 13L3 8zm0 0h18M9 8l3-5 3 5-3 13z',
+    gift:'M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C2 9 4 0 9 4l3 4c10 1 8-8 3-4z',
+    market:'M3 10l2-6h14l2 6q-2 4-6 1-3 3-6 0-4 3-6-1zM5 13v7h14v-7M10 20v-5h4v5',
+    reset:'M4 11a8 8 0 1 1 2 7M4 5v6h6M12 8v5l3 2',
+    grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
     download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
     person:'M3 20a7 7 0 0 1 14 0M10 4a4 4 0 1 0 .01 0M19 7v6m-3-3h6',
     arrow:'M4 12h16m-6-6 6 6-6 6',
@@ -14,7 +19,7 @@ const glyphB9=(name)=>{
   return html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 };
 const worldArt=(portrait=false)=>html`<div class="art" aria-hidden="true"><img alt="" src="${portrait?'/arte3.jpg':'/arte2.jpg'}" fetchpriority="high"></div>`;
-const quickLink=(to,title,desc)=>link(to,html`<span><strong>${title} ${glyphB9('arrow')}</strong><small>${desc}</small></span>`,'b9-tile');
+const quickLink=(to,title,desc)=>link(to,html`<i class="b9-emblem">${glyphB9(({'central/reset':'reset','central/banco':'gem','central/mercado':'market','central/premios':'gift','atlas/6':'map',guia:'book'})[to]||'shield')}</i><span><strong>${title} ${glyphB9('arrow')}</strong><small>${desc}</small></span>`,'b9-tile');
 function bindMenuB9(){
 const toggleB9=$('#menuB9'),menuB9=$('#mainMenu');
 if(!toggleB9||!menuB9)return;
@@ -41,6 +46,14 @@ window.addEventListener('hashchange',()=>setMenuB9(false));
 window.matchMedia('(max-width: 1080px)').addEventListener('change',()=>setMenuB9(false));
 }
 bindMenuB9();
+document.addEventListener('click',ev=>{
+  const toggle=ev.target.closest('[data-b9-pass]');
+  if(!toggle)return;
+  const input=document.getElementById('loginB9Pass'),show=input.type==='password';
+  input.type=show?'text':'password';
+  toggle.textContent=show?'Ocultar':'Mostrar';
+  toggle.setAttribute('aria-pressed',String(show));
+});
 function metricsB9(s){
   const data=s.sql?s.dados:null;
   const metric=(num,label)=>html`<div><strong>${num==null?'—':n(num)}</strong><small>${label}</small></div>`;
@@ -86,9 +99,10 @@ function inicioB9(ctx){
       <div class="b9-caption">Windows · Português do Brasil · 2,11 GB</div>
     </div></section><div class="wrap">
     <div id="worldB9" class="b9-world">${muted('Carregando os dados do mundo…')}</div>
+    <div class="head b9-head"><h2>Atalhos do jogador</h2>${link('painel','Meu painel','btn outline')}</div>
     <div class="b9-tiles">${quickLink('central/reset','Reset','Programar e acompanhar a fila')}
       ${quickLink('central/banco','Banco de joias','Depositar, retirar ou transferir')}
-      ${quickLink('central/mercado','Marketplace','Comprar, vender e dar lances')} 
+      ${quickLink('central/mercado','Marketplace','Comprar, vender e dar lances')}
       ${quickLink('central/premios','Recompensas','Resgatar GP')}
       ${quickLink('atlas/6','Mapa da Arena','Spots e níveis dos monstros')}
       ${quickLink('guia','Guia do jogo','Classes, itens e comandos')}</div>
@@ -131,20 +145,25 @@ function entrarB9(target){
     <section class="card login"><div class="kicker">Área do jogador</div><h1>${target==='suporte'?'Entrar no suporte':'Entrar na conta'}</h1>
     <form method="post" data-action="entrar" data-next="${target}">
     <label>Login do jogo<input name="usuario" required autocomplete="username" minlength="4" maxlength="10" pattern="[a-zA-Z0-9]{4,10}" placeholder="Seu login" autocapitalize="none" spellcheck="false"></label>
-    <label>Senha<input name="senha" type="password" required autocomplete="current-password" minlength="6" maxlength="10" pattern="[a-zA-Z0-9]{6,10}" placeholder="Sua senha"></label>
+    <label for="loginB9Pass">Senha</label><div class="b9-pass"><input id="loginB9Pass" name="senha" type="password" required autocomplete="current-password" minlength="6" maxlength="10" pattern="[a-zA-Z0-9]{6,10}" placeholder="Sua senha"><button type="button" class="outline" data-b9-pass aria-controls="loginB9Pass" aria-pressed="false">Mostrar</button></div>
     <p class="b9-warning">Use uma senha exclusiva para o MU B9. O emulador a armazena em texto simples.</p>
     ${submit('Entrar')}</form><p>Ainda não tem conta? <a href="/cadastro">Criar uma conta</a></p>
     <p>${link('downloads','Baixar cliente')} · ${link('regras','Ajuda')}</p></section></div></div>`;
 }
 function playerNavB9(user,selected){
   const groups=[
-    ['Personagens',{painel:'Minha conta',central:'Central Hard',progresso:'Progresso',resetconta:'Meu reset',planejar:'Distribuir pontos',comandos:'Comandos'}],
+    ['Personagens',{progresso:'Progresso',resetconta:'Meu reset',planejar:'Distribuir pontos',comandos:'Comandos'}],
     ['Recompensas',{metasconta:'Objetivos de GP',medalhas:'Medalhas',joiasconta:'Joias',extratozen:'Extrato de Zen',carteira:'Baús e lojas'}],
     ['Conta',{indicacoes:'Indicações',seguranca:'Segurança',senha:'Alterar senha',pedidospix:'Pedidos Pix',suporte:'Suporte'}]
   ];
+  const current=selected==='central'?(location.hash.slice(1)==='central'?'central/reset':location.hash.slice(1)):selected;
+  const shortcuts=[['painel','Painel','shield'],['planejar','Pontos','sword'],['central/reset','Reset','reset'],['central/banco','Joias','gem'],['central/mercado','Mercado','market'],['central/premios','Prêmios','gift']];
+  const extra=groups.some(([,items])=>Object.hasOwn(items,current))&&!shortcuts.some(([key])=>key===current);
   return html`<section class="b9-account"><div class="split"><b>${glyphB9('shield')} ${user.login}</b>
     <div class="row">${refresh}<button type="button" data-logout class="outline">Sair</button></div></div>
-    ${groups.map(([title,items])=>html`<div class="b9-menu"><small>${title}</small>${nav(items,selected)}</div>`)}</section>`;
+    <div class="b9-dock" role="navigation" aria-label="Atalhos do jogador">${shortcuts.map(([key,label,icon])=>html`<a href="#${key}" aria-current="${key===current?'page':'false'}">${glyphB9(icon)}${label}</a>`)}</div>
+    <details class="b9-more" ${extra?html`open`:''}><summary>${glyphB9('grid')} Todas as opções da conta</summary>
+    ${groups.map(([title,items])=>html`<div class="b9-menu"><small>${title}</small>${nav(items,selected)}</div>`)}</details></section>`;
 }
 async function planosB9(){
   const [rules,t]=await Promise.all([get('regras'),get('taxas')]);

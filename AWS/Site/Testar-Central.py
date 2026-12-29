@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     lote=dict(id='1'*32,qtd=1,item=7181,atributos='Bless')
     return route.fulfill(json=dict(ativo=True,instalado=True,personagens=[dict(hero,custo=1000000,feitos=0,pontosReset=500)],saldo=[dict(livre=True,zen=5000,gp=0,taxaDireta=3,taxaLeilao=5)],premios=[],depositos=[],banco=[lote],ofertas=[dict(lote,modo='direta',minimo=500,taxa=3,fim='2027-01-01T00:00:00Z')],vendas=[],extrato=[]))
    if path=='/api/painel':return route.fulfill(json=mock)
-   if path=='/hard.js' and '--live' not in sys.argv:return route.fulfill(path=str(files/'hard.js'))
+   if path in ['/hard.js','/hard.css','/'] and '--live' not in sys.argv:return route.fulfill(path=str(files/(path[1:] or 'index.html')))
    return route.continue_()
   p.route('**/*',handle)
   try:
@@ -34,6 +34,13 @@ with sync_playwright() as pw:
     p.goto(base+'/#central/'+tab)
     f=p.locator('form[data-op="'+op+'"]')
     f.wait_for()
+    assert p.locator('.b9-dock [aria-current=page]').get_attribute('href')=='#central/'+tab
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),tab
+    if tab=='reset':
+     p.locator('.b9-more summary').click()
+     p.locator('.b9-more a[href="#senha"]').wait_for()
+     p.locator('.b9-more summary').click()
+     if '--capture' in sys.argv:p.screenshot(path=str(Path(os.environ['TEMP'])/'b9hud'/f'hud-{width}.png'))
     if op=='anunciar':
      f.locator('input[name=num]').fill('500')
      assert '485' in f.locator('output').inner_text()

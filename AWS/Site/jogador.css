@@ -117,4 +117,50 @@ footer{margin-top:42px}footer .wrap{gap:18px;justify-content:flex-start}footer s
 }
 @media(prefers-reduced-motion:reduce){.b9-tile,.b9-tile:before{transition:none}.b9-tile:hover:before{transform:none}}
 @media(forced-colors:active){.hero.b9-hero h1,.hero.b9-hero h1 i{color:CanvasText}}
-
+/* HUD do jogador */
+.b9-tiles{gap:14px;margin-top:16px}
+.b9-tile{gap:14px;padding:20px;min-height:124px}
+.b9-tile:nth-child(2):before{background-position:50% 100%}
+.b9-tile:nth-child(3):before{background-position:50% 50%}
+.b9-tile:after{background:linear-gradient(90deg,#080f1c 3%,#091322df 46%,#09132215)}
+.b9-tile:nth-child(n+4):before{background:radial-gradient(ellipse at left,#20354b,#101b29 75%)}
+.b9-tile:nth-child(n+4):after{background:linear-gradient(112deg,transparent 80%,#ffffff06 80% 81%,transparent 81% 85%,#ffffff05 85%)}
+.b9-tile span{max-width:78%}
+.b9-emblem{width:44px;height:44px;display:grid;place-items:center;flex:none;color:#ffd98e;background:linear-gradient(135deg,#463625,#191b23);border:1px solid #957747;border-radius:12px}
+.b9-emblem svg{display:block;width:25px;height:25px;color:inherit}
+.b9-tile:nth-child(3n+2) .b9-emblem{color:#92e6ff;border-color:#407895;background:linear-gradient(145deg,#1c485c,#111e30)}
+.b9-tile:nth-child(3n) .b9-emblem{color:#dbbeff;border-color:#75599e;background:linear-gradient(145deg,#3b2c59,#19182d)}
+.b9-account{padding:18px;background:linear-gradient(125deg,#162739,#0f1825 74%);border-color:#395069}
+.b9-dock{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:15px 0}
+.b9-dock a,.b9-more summary{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;font-weight:600;font-size:15px;cursor:pointer}
+.b9-dock a{color:#deebfb;border-radius:8px;border:1px solid #35475d;background:#0b1624}
+.b9-dock svg,.b9-more svg{color:#8eddfc}
+.b9-dock a:hover,.b9-dock a[aria-current=page]{color:#ffe3a9;background:linear-gradient(#413525,#28211e);border-color:#b89053;text-decoration:none}
+.b9-dock a:hover svg,.b9-dock a[aria-current=page] svg{color:#ffd184}
+.b9-account .b9-more{padding:0;margin:0;border:none;border-top:1px solid #334358;background:none;border-radius:0}
+.b9-more summary{justify-content:flex-start;color:#c6daed;padding:10px 0 0}
+.b9-more summary::-webkit-details-marker{display:none}
+.b9-more summary:after{content:'+';margin-left:auto;font-size:22px}
+.b9-more[open] summary:after{content:'−'}
+.b9-pass{display:flex;align-items:stretch;gap:6px}
+.b9-pass input{min-width:0;flex:1;margin:0}
+.b9-pass button{width:auto!important;font-size:14px;padding:8px 12px}
+.b9-tabs .nav2 a:not([href="#central/extrato"]){display:none}
+.b9-tabs .nav2{margin:0}.b9-tabs [data-refresh]{display:none}.b9-tabs .nav2 a[href="#central/extrato"]{display:inline-flex;align-items:center;padding:8px 16px}
+.b9-tabs{margin:12px 0;gap:8px;flex-wrap:wrap}
+.b9-progress{display:block;width:100%;height:8px;accent-color:#73dfd4;border:0;border-radius:10px;overflow:hidden;margin:6px 0 12px}
+.b9-progress::-webkit-progress-bar{background:#2b3a50}
+.b9-progress::-webkit-progress-value{background:linear-gradient(90deg,#43a4ce,#76f3cd)}
+.b9op output{color:#94ead1;font-variant-numeric:tabular-nums}
+.b9op output:empty,.b9op .actionmsg:empty{display:none}
+.b9op{padding-top:12px;border-top:1px solid #324156;margin-top:16px}
+.b9op button{width:100%}
+.b9op:is([data-op=cancelar],[data-op=desativar]) button,.b9-account [data-logout]{color:#ffc5bd;border:1px solid #93554e;background:#321e24}
+.b9op:is([data-op=transferir],[data-op=desfazer],[data-op=agrupar]) button{color:#bce8ff;border:1px solid #467995;background:#132d40}
+body :is(a,button,input,select,summary):focus-visible{outline:3px solid #89ddff;outline-offset:3px}
+body :is(.btn,button,.nav2 a){min-height:42px;border-radius:8px}
+body button:disabled{opacity:.65;cursor:wait}
+@media(hover:hover){body :is(button:not(:disabled),.btn,.b9-tile):hover{filter:brightness(1.14)}}
+@media(max-width:1080px){.b9-tile{padding:14px;gap:10px}.b9-emblem{width:35px;height:35px}.b9-tile span{max-width:82%}}
+@media(max-width:850px){.b9-dock{grid-template-columns:repeat(3,minmax(0,1fr))}.b9-dock a{flex-direction:column;gap:4px;padding:9px 0;font-size:14px}.b9-account{padding:12px}.b9-account .split{flex-wrap:wrap;gap:8px}.b9-tiles{grid-template-columns:1fr}.b9-tile{min-height:90px;padding:16px}.b9-emblem{width:40px;height:40px}.b9-tile strong{font-size:20px}.b9-tile span{max-width:75%}}
+@media(max-width:540px){body input,body select,body textarea{font-size:16px}.b9-head .btn{font-size:14px;padding:8px 12px}.b9-account .row{gap:7px}.b9-pass button{min-width:84px}}
