@@ -2213,6 +2213,66 @@ local presentes, registrados, silencioso = {}, {}, {}
 local mapaArena, metaArena = 6, 25
 local abates = {}
 local total = 0
+-- B9 MASTER INICIO
+-- Arquivo compartilhado pelos dois mundos; uma ficha ativa por vez.
+-- Confirma no disco se a build habilitou a biblioteca de arquivos.
+local function confirmarPastaMaster()
+    local f=assert(io.open("../../Hard/Dados/PontosMaster/inicio.log","ab"))
+    assert(f:write("B9-MASTER-5\n"))
+    assert(f:close())
+end
+if not pcall(confirmarPastaMaster) then
+    pcall(LogAdd,1,"MU B9 - Falha na pasta PontosMaster")
+end
+local bonusVistos, bonusFalhas = {}, {}
+local function bonusMaster(index)
+    if not gObjIsConnectedGP(index) or distribuindo[index] then return end
+    local p=GetUser(index)
+    if not p or p.Index~=index or p.Type~=1 or p.Level~=400 or p.LoadMasterLevel~=1 then return end
+    local m=numero(p.MasterLevel)
+    if m==0 or m>1300 then return end
+    local a,c,r=numero(p.AccountIndex),numero(p.CharacterIndex),numero(p.Reset)
+    if a<1 or c<1 or a>9007199254740991 or c>9007199254740991 then return end
+    local id=string.format("%d-%d-%d",a,c,r)
+    local visto=bonusVistos[index]
+    if visto and visto.id==id and visto.nivel>=m then return end
+    local livres=numero(p.LevelUpPoint)
+    local f=assert(io.open("../../Hard/Dados/PontosMaster/"..id..".txt","a+b"))
+    local ok,delta=pcall(function()
+        local tamanho=assert(f:seek("end"))
+        local ultimo=0
+        if tamanho>0 then
+            assert(tamanho%5==0 and tamanho<=6500)
+            assert(f:seek("end",-5))
+            ultimo=tonumber(assert(f:read(5)):match("^(%d%d%d%d)\n$"))
+            assert(ultimo and ultimo>0 and ultimo<=1300)
+        end
+        if m<=ultimo then return 0 end
+        local pontos=(m-ultimo)*5
+        assert(livres<=2147483647-pontos)
+        assert(f:seek("end")==tamanho)
+        assert(f:write(string.format("%04d\n",m)))
+        assert(f:flush())
+        return pontos
+    end)
+    local fechado=f:close()
+    assert(ok and fechado)
+    bonusVistos[index]={id=id,nivel=m}
+    if delta==0 then return end
+    p.LevelUpPoint=livres+delta
+    assert(p.LevelUpPoint==livres+delta)
+    UserInfoSend(index)
+    pcall(enviar,index,string.format("+%d pontos de atributos | Nivel %d | Livres: %d",delta,400+m,p.LevelUpPoint))
+end
+local function conferirBonus()
+    for i in pairs(presentes) do
+        if not pcall(bonusMaster,i) and not bonusFalhas[i] then
+            bonusFalhas[i]=true
+            pcall(LogAdd,1,"MU B9 - Conferir pontos Master, indice "..tostring(i))
+        end
+    end
+end
+-- B9 MASTER FIM
 local function entrar(index)
     if index ~= nil and not presentes[index] then
         presentes[index] = true
@@ -2226,6 +2286,7 @@ local function sair(index)
     abates[index] = nil
     pendencias[index],medidas[index]=nil,nil
     if presentes[index] then
+        bonusVistos[index],bonusFalhas[index]=nil,nil
         presentes[index] = nil
         total = total - 1
     end
@@ -3049,6 +3110,7 @@ local function avisar()
     end
 end
 local function relogio()
+    conferirBonus()
     local ok=pcall(avisar)
     if not ok and not falhaAgenda then
         falhaAgenda=true

@@ -301,6 +301,7 @@ if ($checks.Count) { throw 'Pre-requisitos pendentes. Partida cancelada.' }
 Assert-MuIsolation
 # A fila da Central vive no portal de loopback. Reutilize a instância existente.
 if ($Acao -in 'Jogar','Iniciar') {
+    [void][IO.Directory]::CreateDirectory((Join-Path $root 'Hard\Dados\PontosMaster'))
     $central = Join-Path $root 'Hard\Dados\central-local.txt'
     if ([IO.File]::Exists($central) -and [IO.File]::ReadAllText($central).Trim() -ceq 'MU-B9-CENTRAL-V1-LOCAL') {
         $endereco = & (Join-Path $PSScriptRoot 'Portal-Hard.ps1') -SemNavegador

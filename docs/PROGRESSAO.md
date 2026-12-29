@@ -32,3 +32,13 @@ Próxima prova em ambiente isolado autorizado — comparar cliente, estado do se
 ## Perfil local de 17/12/2026
 
 Nos dois mundos, o valor de experiência Master de AL0 passou a 10, igual ao campo de experiência normal. Os limites de nível e as árvores foram preservados. O atalho de troca de classe está desativado em CommandChangeSwitch. Compare a exibição de `/status` com o cliente antes de usar o total para qualquer operação.
+
+## Atributos após o nível 400
+
+A versão de 29/12 acrescenta cinco pontos livres a cada nível Master ou Enhanced do ciclo atual. O nível 400 não recebe o bônus. Os níveis totais 401, 800, 801 e 1700 correspondem a 5, 2.000, 2.005 e 6.500 pontos extras acumulados. As árvores mantêm sua pontuação própria. O reset recalcula os pontos conforme a Central e inicia outro ciclo de progressão.
+
+O temporizador de B9Consultas verifica fichas carregadas. A pasta privada Hard/Dados/PontosMaster deve ser compartilhada pelos mundos e preservada junto com o banco na migração e restauração. Não apague os recibos. A última linha guarda o maior nível adicional pago naquela conta, personagem e reset. Cada registro tem quatro dígitos e LF. O arquivo inicio.log indica a abertura da biblioteca de arquivos no carregamento.
+
+O registro em disco precede a alteração em memória. Uma queda antes do salvamento do personagem pode deixar um crédito pendente. Verifique o histórico antes de compensar. A verificação presume uma sessão ativa por personagem e MasterLevel cumulativo de 0 a 1300. A transição Enhanced precisa de confirmação no cliente real.
+
+Execute Ajustes/Skills28/Testar-Master.ps1 para testar em fichas simuladas. O teste usa a DLL Lua da instalação e uma pasta temporária exclusiva.

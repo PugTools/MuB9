@@ -81,7 +81,7 @@ Copy-B9Arquivo 'AWS\Jogo.ps1' 'Jogo.ps1'
 [IO.File]::WriteAllText("$bin\Scripts\processes.json",($processos|ConvertTo-Json -Depth 5),[Text.UTF8Encoding]::new($false))
 Set-B9Endereco -Pasta $bin -Ipv4 $IpFixo
 & "$bin\Jogo.ps1" -ConferirPacote
-foreach($d in 'Desafios','Joias'){[void][IO.Directory]::CreateDirectory("$bin\Hard\Dados\$d")}
+foreach($d in 'Desafios','Joias','PontosMaster'){[void][IO.Directory]::CreateDirectory("$bin\Hard\Dados\$d")}
 if($ComDados){
     $conn=[Data.SqlClient.SqlConnection]::new('Data Source=lpc:(local);Initial Catalog=MuOnline;Integrated Security=SSPI;Connect Timeout=5;Pooling=False;Application Name=B9 migracao somente copia')
     try{

@@ -108,7 +108,7 @@ try{
 & "$PSScriptRoot\Scripts\Configurar-ODBC.ps1" -Criar
 [void][IO.Directory]::CreateDirectory($mgrDir)
 if(!(Test-Path $profile)){[IO.File]::Copy("$PSScriptRoot\Scripts\processes.json",$profile,$false)}
-foreach($d in 'Hard\Dados\Desafios','Hard\Dados\Joias','Monitoramento\Economia','Distribuicao'){[void][IO.Directory]::CreateDirectory((Join-Path $PSScriptRoot $d))}
+foreach($d in 'Hard\Dados\Desafios','Hard\Dados\Joias','Hard\Dados\PontosMaster','Monitoramento\Economia','Distribuicao'){[void][IO.Directory]::CreateDirectory((Join-Path $PSScriptRoot $d))}
 & "$PSScriptRoot\Jogo.ps1" -Aplicar
 $atalho=Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Iniciar MU B9.lnk'
 if(!(Test-Path -LiteralPath $atalho)){

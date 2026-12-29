@@ -925,7 +925,7 @@ async function classesPage(ctx) {
   }
   const collection=(entries,labels)=>table(['Em português','Nome original'],entries.map(v=>[translated(labels,v),v]),undefined,'wrapCells');
   return page(classLabel(c.nome),html`${guideNav('classes')}${muted(c.status)}
-    ${grid([card('Atributos iniciais',html`${attrTable(c)}${line('Vida',n(c.vida))}${line('Mana',n(c.mana))}${line('Pontos por nível',n(c.pontosNivel))}`),
+    ${grid([card('Atributos iniciais',html`${attrTable(c)}${line('Vida',n(c.vida))}${line('Mana',n(c.mana))}${line('Pontos por nível até 400',n(c.pontosNivel))}${line('Atributos por nível de 401 a 1.700',n(5))}`),
       card('Evoluções',table(['Classe','Nível final','Missões e níveis'],c.evolucoes.map(e=>[
         html`${classLabel(e.nome)}<br><small>${e.nome}</small>`,n(e.nivel),e.etapas?.map(t=>'#'+t.id+' (Nv. '+n(t.nivel)+')').join(' → ')||String(e.quest)]),undefined,'wrapCells'))])}
     ${grid([card('Habilidades',html`${muted('Exemplos entre '+n(c.qtdHabilidades)+' registros')}${collection(c.habilidades,skillLabels)}
