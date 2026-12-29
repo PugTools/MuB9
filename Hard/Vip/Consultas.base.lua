@@ -85,13 +85,36 @@ local total = 0
 -- Confirma no disco se a build habilitou a biblioteca de arquivos.
 local function confirmarPastaMaster()
     local f=assert(io.open("../../Hard/Dados/PontosMaster/inicio.log","ab"))
-    assert(f:write("B9-MASTER-5\n"))
+    assert(f:write("B9-MASTER-CLASSE\n"))
     assert(f:close())
 end
 if not pcall(confirmarPastaMaster) then
     pcall(LogAdd,1,"MU B9 - Falha na pasta PontosMaster")
 end
 local bonusVistos, bonusFalhas = {}, {}
+-- Class e a familia Lua (0..14); DBClass inclui evolucoes.
+local codigosMaster={[0]="DW","DK","FE","MG","DL","SU","RF","GL","RW","SL","GC","KM","LM","IK","AL"}
+local taxasMaster
+local function taxaMaster(classe)
+    local codigo=assert(codigosMaster[classe])
+    if not taxasMaster then
+        local arq=assert(io.open("DATA/GameServerInfo - Common.dat","rb"))
+        local texto=arq:read("*a")
+        arq:close()
+        local taxas={}
+        for linha in assert(texto):gmatch("[^\r\n]+") do
+            local sigla,valor=linha:match("^%s*(%u%u)LevelUpPoint%s*=%s*(%d+)%s*$")
+            if sigla then
+                assert(not taxas[sigla])
+                taxas[sigla]=tonumber(valor)
+            end
+        end
+        taxasMaster=taxas
+    end
+    local valor=taxasMaster[codigo]
+    assert(valor and valor>0 and valor<=65000)
+    return valor
+end
 local function bonusMaster(index)
     if not gObjIsConnectedGP(index) or distribuindo[index] then return end
     local p=GetUser(index)
@@ -104,6 +127,7 @@ local function bonusMaster(index)
     local visto=bonusVistos[index]
     if visto and visto.id==id and visto.nivel>=m then return end
     local livres=numero(p.LevelUpPoint)
+    local taxa=taxaMaster(numero(p.Class))
     local f=assert(io.open("../../Hard/Dados/PontosMaster/"..id..".txt","a+b"))
     local ok,delta=pcall(function()
         local tamanho=assert(f:seek("end"))
@@ -115,7 +139,7 @@ local function bonusMaster(index)
             assert(ultimo and ultimo>0 and ultimo<=1300)
         end
         if m<=ultimo then return 0 end
-        local pontos=(m-ultimo)*5
+        local pontos=(m-ultimo)*taxa
         assert(livres<=2147483647-pontos)
         assert(f:seek("end")==tamanho)
         assert(f:write(string.format("%04d\n",m)))

@@ -168,7 +168,7 @@ end
 local ativoRodadas=$($desafios.ativo.ToString().ToLowerInvariant())
 io={open=function(nome,modo)
     if nome=="../../Hard/Dados/PontosMaster/inicio.log" and modo=="ab" then
-        return {write=function(_,s) assert(s=="B9-MASTER-5\n") return true end,close=function()return true end}
+        return {write=function(_,s) assert(s=="B9-MASTER-CLASSE\n") return true end,close=function()return true end}
     end
     assert(nome=="DATA/GameServerInfo - Common.dat" and modo=="rb")
     return {read=function()return "ServerCode = $codigoTeste\r\n" end,close=function()return true end}

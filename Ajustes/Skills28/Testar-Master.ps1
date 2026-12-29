@@ -53,7 +53,7 @@ if((Get-FileHash $arquivo).Hash -ne (Get-FileHash "$server\Data\Scripts\LuaScrip
 $tmp=[IO.Directory]::CreateDirectory((Join-Path $env:TEMP ('B9Lab-'+[Guid]::NewGuid()))).FullName
 $lab=$codigo.Replace('../../Hard/Dados/PontosMaster/',$tmp.Replace('\','/')+'/')
 $casos=@'
-local p={Index=8,AccountIndex=1,CharacterIndex=2,Level=400,MasterLevel=35,LoadMasterLevel=1,Type=1,Reset=0,LevelUpPoint=0,MasterPoint=32,EnhancePoint=0}
+local p={Class=0,DBClass=4,Index=8,AccountIndex=1,CharacterIndex=2,Level=400,MasterLevel=35,LoadMasterLevel=1,Type=1,Reset=0,LevelUpPoint=0,MasterPoint=32,EnhancePoint=0}
 local eventos={}
 function BridgeFunctionAttach(k,v) eventos[k]=v end
 function GetUser(i) assert(i==8) return p end
@@ -85,6 +85,19 @@ p.CharacterIndex=3 p.LevelUpPoint=0 testar(1300,6500)
 p.CharacterIndex=4 p.Level=399 testar(100,6500)
 p.Level=400 p.LevelUpPoint=0
 local abrir=io.open io.open=function() return nil end testar(10,0) io.open=abrir testar(10,50)
-return 'OK: retroativo, gasto, reconexao, recarga, 800/801, 1700, reset, troca e falha de disco'
+for classe=0,14 do
+ p.Class=classe p.DBClass=classe*16+4 p.CharacterIndex=20+classe p.LevelUpPoint=0
+ local taxa=({[3]=7,[4]=7,[6]=7,[7]=7})[classe] or 5
+ testar(1,taxa) testar(35,35*taxa) testar(400,400*taxa)
+ mundo() entrar() testar(400,400*taxa) testar(401,401*taxa) testar(1300,1300*taxa)
+end
+p.Class=15 p.CharacterIndex=90 p.LevelUpPoint=0 testar(35,0)
+return 'OK: 15 classes, retroativo, gasto, reconexao, recarga, 800/801, 1700, reset, troca e falha de disco'
 '@
-[MuB9.TesteLua]::Testar($casos.Replace('-- INSERIR',$lab))
+foreach($mundo in 'GameServer','GameServerCS'){
+ $conf="$server\$mundo\DATA\GameServerInfo - Common.dat".Replace('\','/')
+ $previa=$lab.Replace('DATA/GameServerInfo - Common.dat',$conf)
+ [MuB9.TesteLua]::Testar($casos.Replace('-- INSERIR',$previa))
+ $tmp2=[IO.Directory]::CreateDirectory((Join-Path $env:TEMP ('B9Lab-'+[Guid]::NewGuid()))).FullName
+ $lab=$lab.Replace($tmp.Replace('\','/'),$tmp2.Replace('\','/'))
+}

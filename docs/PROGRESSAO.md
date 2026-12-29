@@ -35,7 +35,7 @@ Nos dois mundos, o valor de experiência Master de AL0 passou a 10, igual ao cam
 
 ## Atributos após o nível 400
 
-A versão de 29/12 acrescenta cinco pontos livres a cada nível Master ou Enhanced do ciclo atual. O nível 400 não recebe o bônus. Os níveis totais 401, 800, 801 e 1700 correspondem a 5, 2.000, 2.005 e 6.500 pontos extras acumulados. As árvores mantêm sua pontuação própria. O reset recalcula os pontos conforme a Central e inicia outro ciclo de progressão.
+A versão de 29/12 usa o valor LevelUpPoint da classe definido no Common.dat de cada mundo, inclusive nas evoluções. Magic Gladiator, Dark Lord, Rage Fighter e Grow Lancer recebem 7 pontos por nível Master ou Enhanced. As demais classes recebem 5. O nível 400 não recebe o bônus. Os níveis totais 401, 800, 801 e 1700 rendem respectivamente 5, 2.000, 2.005 e 6.500 pontos extras acumulados nas classes de 5, ou 7, 2.800, 2.807 e 9.100 nas de 7. As árvores mantêm sua pontuação própria. O reset recalcula os pontos conforme a Central e inicia outro ciclo de progressão.
 
 O temporizador de B9Consultas verifica fichas carregadas. A pasta privada Hard/Dados/PontosMaster deve ser compartilhada pelos mundos e preservada junto com o banco na migração e restauração. Não apague os recibos. A última linha guarda o maior nível adicional pago naquela conta, personagem e reset. Cada registro tem quatro dígitos e LF. O arquivo inicio.log indica a abertura da biblioteca de arquivos no carregamento.
 
