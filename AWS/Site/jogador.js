@@ -1,6 +1,6 @@
 // Esta parte só entra na versão pública. Usa as mesmas funções de escape, sessão e navegação do portal.
-const downloadB9={name:'MU-B9-S20.2-3-PTBR-Brasil.zip',bytes:2114323608,
-  hash:'F46B438C05FAA91FA89F4A3DF7EFF1C481C1BD74392C1B1430C15B608513DFF2'};
+const downloadB9={name:'MU-B9-S20.2-3-PTBR-Brasil.zip',bytes:2113721876,
+  hash:'2CB41FC99F7AF804057E9C38A1145D48C2A3EEB88A93842443C5805EE2704877'};
 const glyphB9=(name)=>{
   const paths={
     gem:'M3 8l4-5h10l4 5-9 13L3 8zm0 0h18M9 8l3-5 3 5-3 13z',
@@ -97,6 +97,7 @@ function inicioB9(ctx){
       <div class="row"><a class="btn" href="#downloads">${glyphB9('download')}Baixar cliente</a>
         <a class="btn outline" href="/cadastro">${glyphB9('person')}Criar conta</a></div>
       <div class="b9-caption">Windows · Português do Brasil · 2,11 GB</div>
+      <div class="b9-caption">Já joga? <a href="#downloads">Atualize a tela de carregamento com o tema Eclipse</a> · 524 KB</div>
     </div></section><div class="wrap">
     <div id="worldB9" class="b9-world">${muted('Carregando os dados do mundo…')}</div>
     <div class="head b9-head"><h2>Atalhos do jogador</h2>${link('painel','Meu painel','btn outline')}</div>
@@ -117,14 +118,17 @@ function inicioB9(ctx){
 }
 function baixarB9(){
   return page('Baixar cliente',html`<div class="b9-package"><div class="b9-file"><div class="kicker">Windows · Português do Brasil</div>
-    <h2>MU B9 <span>Season 20.2-3</span></h2><p>Cliente completo · 2,11 GB · ZIP</p>
-    <a class="btn" href="/baixar/cliente" download="${downloadB9.name}">${glyphB9('download')}Baixar ZIP</a>
+    <h2>MU B9 <span>Season 20.2-3</span></h2><p>Cliente completo com o tema Eclipse · 2,11 GB</p>
+    <a class="btn" href="/baixar/cliente?v=eclipse" download="${downloadB9.name}">${glyphB9('download')}Baixar cliente completo</a>
     <p class="b9-caption">${downloadB9.name}</p>
+    <h3>Já tem o jogo?</h3>
+    <a class="btn" href="data:application/zip;base64,B9_ECLIPSE_BASE64" download="MU-B9-Eclipse-S20.2-3.zip">${glyphB9('download')}Baixar patch Eclipse</a>
+    <p class="b9-caption">524 KB · Nova tela de carregamento. Feche o jogo, extraia o ZIP e copie a pasta <b>Data</b> para a pasta do <b>main.exe</b>. Confirme a substituição dos seis arquivos e abra o jogo.</p>
     <a class="btn" href="data:application/zip;base64,B9_IDIOMA_BASE64" download="Patch-Idioma-B9-S20.2-3.zip">Baixar patch PT-BR</a>
-    <p class="b9-caption">449 KB · Tradução parcial. Quem já tem o cliente só precisa do patch.</p></div><div class="b9-install"><h2>Como jogar</h2>
+    <p class="b9-caption">449 KB · Tradução parcial, independente do tema.</p></div><div class="b9-install"><h2>Como jogar</h2>
     <ol><li><a href="/cadastro">Crie uma conta</a> ou use seu login do MU B9.</li>
     <li>Baixe o arquivo e extraia todo o conteúdo em uma pasta nova. Mantenha o <b>mu.devs</b> do pacote.</li>
-    <li>Com o jogo fechado, extraia o patch. Copie a pasta <b>Data</b> dele para a pasta do <b>main.exe</b>. Mescle as pastas e substitua os arquivos solicitados.</li>
+    <li>Para a tradução, extraia o patch PT-BR com o jogo fechado. Copie a pasta <b>Data</b> dele para a pasta do <b>main.exe</b>. Mescle as pastas e substitua os arquivos solicitados.</li>
     <li>Em <b>2 - Resolution Changer.exe</b>, selecione <b>Portuguese</b> e clique em <b>Change</b>. Alguns textos continuam em inglês.</li>
     <li>Abra <b>1 - StartGame.exe</b> e entre no jogo. Pressione <b>TAB</b> para localizar os grupos de monstros por nível.</li>
     <li>Crie o personagem no jogo. Acompanhe sua evolução no ${link('painel','painel')}.</li></ol></div></div>

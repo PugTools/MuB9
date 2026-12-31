@@ -22,10 +22,10 @@ try{
         if($url -notmatch '^https://mub9-transfer-[a-f0-9]{16}\.s3[.-](us-east-2\.)?amazonaws\.com/cliente\.zip\?'){throw 'Origem diferente'}
         Write-Host 'Recebendo cliente...'
         try{$wc.DownloadFile($url,"$root\download.part")}catch{throw 'Transferencia interrompida'}
-        Confirm-B9Hash "$root\download.part" 'F46B438C05FAA91FA89F4A3DF7EFF1C481C1BD74392C1B1430C15B608513DFF2'
+        Confirm-B9Hash "$root\download.part" '2CB41FC99F7AF804057E9C38A1145D48C2A3EEB88A93842443C5805EE2704877'
         [IO.File]::Move("$root\download.part",$pkg)
         Remove-Item -LiteralPath $src
-    }else{Confirm-B9Hash $pkg 'F46B438C05FAA91FA89F4A3DF7EFF1C481C1BD74392C1B1430C15B608513DFF2'}
+    }else{Confirm-B9Hash $pkg '2CB41FC99F7AF804057E9C38A1145D48C2A3EEB88A93842443C5805EE2704877'}
     Write-Host 'Cliente SHA256 OK'
     if(!(Test-Path "$root\caddy.exe")){
         $wc.DownloadFile('https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_windows_amd64.zip',"$root\caddy.zip")

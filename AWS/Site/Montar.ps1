@@ -48,6 +48,9 @@ if($js -match '127\.0\.0\.1|/encerrar|Autorizar painel|Portal MU\.cmd|MODULOS_DO
 $idioma=Join-Path $root 'Distribuicao\Patch-Idioma-B9-S20.2-3.zip'
 if(!(Test-Path -LiteralPath $idioma)){throw 'Gere o patch de idioma antes de montar o site.'}
 $js=$js.Replace('B9_IDIOMA_BASE64',[Convert]::ToBase64String([IO.File]::ReadAllBytes($idioma)))
+$eclipse=Join-Path $root 'Distribuicao\Eclipse-B9\Patch\MU-B9-Eclipse-S20.2-3.zip'
+if((Get-FileHash -LiteralPath $eclipse).Hash -ne 'DDF405481572C1B2C3F583C3852962C8BDF572D4125FFB99BC868DCBB3B8A0BD'){throw 'Verifique o patch Eclipse do cliente.'}
+$js=$js.Replace('B9_ECLIPSE_BASE64',[Convert]::ToBase64String([IO.File]::ReadAllBytes($eclipse)))
 $video=Join-Path $root 'Distribuicao\Video-MU-B9.zip'
 $js=$js.Replace('B9_VIDEO_BASE64',[Convert]::ToBase64String([IO.File]::ReadAllBytes($video))).Replace('B9_VIDEO_HASH',(Get-FileHash $video).Hash)
 Write-StaticB9 hard.js $js

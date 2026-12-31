@@ -39,6 +39,15 @@ try{
     $null=Read-SiteB9 "$baseUrl/cadastro" 200 'Criar conta'
     $null=Read-SiteB9 "$baseUrl/portal.js" 200 "send('/cadastro'"
     $app=Read-SiteB9 "$baseUrl/hard.js" 200 'MU-B9-S20.2-3-PTBR-Brasil.zip'
+    if(!$app.Contains('2CB41FC99F7AF804057E9C38A1145D48C2A3EEB88A93842443C5805EE2704877')){throw 'Versao incorreta do cliente no site'}
+    $patch=[regex]::Match($app,'href="data:application/zip;base64,([A-Za-z0-9+/=]+)" download="MU-B9-Eclipse-S20\.2-3\.zip"')
+    if(!$patch.Success){throw 'Falta o download do patch Eclipse'}
+    $sha=[Security.Cryptography.SHA256]::Create()
+    try{
+        $hash=[BitConverter]::ToString($sha.ComputeHash([Convert]::FromBase64String($patch.Groups[1].Value))).Replace('-','')
+        if($hash -ne 'DDF405481572C1B2C3F583C3852962C8BDF572D4125FFB99BC868DCBB3B8A0BD'){throw 'Patch Eclipse divergente'}
+        Write-Host 'SHA-256 OK patch Eclipse'
+    }finally{$sha.Dispose()}
     if($app.Contains('/encerrar') -or $app.Contains('127.0.0.1')){throw 'Interface local incorreta'}
     foreach($fn in 'inicioB9','baixarB9','entrarB9','playerNavB9','planosB9'){
         if(!$app.Contains("function $fn(")){throw "Falta o modulo $fn"}
@@ -54,7 +63,7 @@ try{
     $http.DefaultRequestHeaders.Range=[Net.Http.Headers.RangeHeaderValue]::new(0,3)
     $zip=$http.GetAsync("$baseUrl/baixar/cliente",[Net.Http.HttpCompletionOption]::ResponseHeadersRead).GetAwaiter().GetResult()
     try{
-        if([int]$zip.StatusCode -ne 206 -or $zip.Content.Headers.ContentLength -ne 4 -or $zip.Content.Headers.ContentRange.Length -ne 2114323608){throw 'Download parcial incorreto'}
+        if([int]$zip.StatusCode -ne 206 -or $zip.Content.Headers.ContentLength -ne 4 -or $zip.Content.Headers.ContentRange.Length -ne 2113721876){throw 'Download parcial incorreto'}
         if([BitConverter]::ToString($zip.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult()) -ne '50-4B-03-04'){throw 'ZIP invalido'}
         '206 Cliente ZIP, tamanho e cabecalho OK'
     }finally{$zip.Dispose()}

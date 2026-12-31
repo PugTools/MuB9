@@ -4,7 +4,7 @@ $ErrorActionPreference='Stop'
 if($env:COMPUTERNAME -ne 'EC2AMAZ-AVPAHL3'){throw 'Servidor incorreto'}
 $root='C:\B9Web'
 if((Get-FileHash "$root\caddy.exe").Hash -ne '2622E239C79DF700B0EB92CBD950D1EDEE365E155A7859F358F0E55F002DF591'){throw 'Verifique Caddy'}
-if((Get-Item "$root\dist\MU-B9-S20.2-3-PTBR-Brasil.zip").Length -ne 2114323608){throw 'Falta cliente'}
+if((Get-Item "$root\dist\MU-B9-S20.2-3-PTBR-Brasil.zip").Length -ne 2113721876){throw 'Falta cliente'}
 $front='B9Https'
 $back='B9Jogadores'
 function Install-WebB9([string]$name,[string]$command){
